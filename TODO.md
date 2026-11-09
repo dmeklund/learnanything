@@ -10,6 +10,7 @@
 [x] Organoids
 [x] Quantum field theory and QED
 [x] Cancer Genetics
-[ ] History of Yugoslavia
+[x] History of Yugoslavia
 [ ] The Histories by Herodotus (include story of Hippocleides)
 [ ] Eastern Europe behind the Iron Curtain
+[ ] Numerical analysis

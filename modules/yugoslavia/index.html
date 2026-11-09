@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brotherhood and Unity</title>
+<meta name="description" content="The history of Yugoslavia from the Illyrian movement to the Hague tribunal: two states, one occupation, a socialist federation, its collapse, and the arguments over how to count and explain it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Fira+Mono:wght@400;500&display=swap&subset=cyrillic">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* Volume XVI identity: a federal printing office. Newsprint paper, poster-condensed Oswald, and Lora
+   and Fira Mono, all three drawn with Cyrillic, because the state printed in two alphabets.
+   Partisan red for the accent, federal blue for the signal, the validated blue, vermilion, teal chart palette. */
+:root {
+  --paper: #F3EFE6; --paper-2: #E9E3D6; --paper-3: #FBF8F1;
+  --grid: #E0D9CA; --rule: #C8BFAD;
+  --ink: #1B1814; --ink-2: #453F36; --ink-3: #6F675A;
+  --accent: #A3201F; --signal: #1C3F7A; --tertiary: #2E9C82;
+  --s1: #1D4A9E; --s2: #C64A1C; --s3: #2E9C82;
+  --accent-wash: rgba(163, 32, 31, .07); --signal-wash: rgba(28, 63, 122, .08);
+  --f-display: "Oswald", "Arial Narrow", sans-serif;
+  --f-body: "Lora", Georgia, serif;
+  --f-mono: "Fira Mono", ui-monospace, Menlo, monospace;
+  --rail: 186px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #141210; --paper-2: #1C1916; --paper-3: #24201C;
+    --grid: #2C2823; --rule: #443E36;
+    --ink: #F0EBE1; --ink-2: #C5BDAF; --ink-3: #93897A;
+    --accent: #F08A7E; --signal: #9CB9F7; --tertiary: #35A386;
+    --s1: #9CB9F7; --s2: #EE7A45; --s3: #35A386;
+    --accent-wash: rgba(240, 138, 126, .1); --signal-wash: rgba(156, 185, 247, .1);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141210; --paper-2: #1C1916; --paper-3: #24201C;
+  --grid: #2C2823; --rule: #443E36;
+  --ink: #F0EBE1; --ink-2: #C5BDAF; --ink-3: #93897A;
+  --accent: #F08A7E; --signal: #9CB9F7; --tertiary: #35A386;
+  --s1: #9CB9F7; --s2: #EE7A45; --s3: #35A386;
+  --accent-wash: rgba(240, 138, 126, .1); --signal-wash: rgba(156, 185, 247, .1);
+}
+body { background: var(--paper); font-size: 1.05rem; }
+.hero { grid-template-columns: 1fr; gap: 22px; }
+.hero h1, .chapter-head .year, .chapter-head h2, .prose h3, .bench-head h4 { font-family: var(--f-display); }
+.hero h1 { font-size: clamp(3.2rem, 10.5vw, 7rem); font-weight: 600; line-height: .96; letter-spacing: -.005em; text-transform: uppercase; }
+.hero h1 i { font-style: normal; font-weight: 400; color: var(--accent); }
+.hero .cyr { font: 400 clamp(1.1rem, 3vw, 1.6rem)/1.2 var(--f-display); color: var(--ink-3); letter-spacing: .02em; text-transform: uppercase; margin-top: 8px; }
+.hero .dek { max-width: 60ch; }
+.chapter-head .year { font-size: clamp(2.6rem, 7vw, 4.3rem); font-weight: 600; line-height: .95; color: var(--accent); }
+.chapter-head h2 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 500; line-height: 1.12; }
+.prose h3 { font-size: var(--t-lg); font-weight: 500; line-height: 1.25; }
+.bench-head h4 { font-weight: 500; font-size: 1.2rem; }
+.rail a { grid-template-columns: 48px 1fr; }
+.rail a .yr { font-size: 11px; }
+.chart-wrap svg { width: 100%; display: block; }
+.bench .stage.one { grid-template-columns: 1fr; }
+.ctl select { font: 400 var(--t-sm)/1.3 var(--f-mono); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 8px; width: 100%; }
+.ctl label.chk { justify-content: flex-start; gap: 10px; align-items: center; }
+.hero-map .hs-cap { font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); min-height: 3em; margin: 8px 0 0; }
+.hero-map .hs-cap b { color: var(--ink); font-weight: 500; }
+.pr-votes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.pr-seat { display: flex; gap: 8px; align-items: center; font: 400 var(--t-xs)/1.3 var(--f-mono); color: var(--ink-2); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; cursor: pointer; }
+.pr-seat b { color: var(--ink); font-weight: 500; display: block; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.btns button { font: 500 var(--t-xs)/1.3 var(--f-mono); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+.btns button:hover { border-color: var(--accent); }
+.callout { max-width: var(--measure); border-left: 3px solid var(--accent); padding: 4px 0 4px 18px; display: grid; gap: 6px; }
+.callout .label { color: var(--accent); }
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg', 'canvas'] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header class="masthead">
+  <a class="brand" href="../../index.html">Learn<b>Anything</b></a>
+  <span class="where">Vol. 16 · History of Yugoslavia</span>
+  <span class="progress" aria-hidden="true"></span>
+</header>
+
+<div class="module">
+  <nav class="rail" aria-label="Chapters"><ol></ol></nav>
+
+  <main class="content">
+
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="label">Volume 16 · The South Slav state, 1918–2008</p>
+        <h1 id="title">Brotherhood <i>and Unity</i></h1>
+        <p class="cyr" lang="sr-Cyrl">Братство и јединство</p>
+        <p class="dek">For most of the twentieth century one state held the South Slavs of the Balkans. It was founded twice, partitioned once, and came apart in a series of wars that killed well over 100,000 people. This volume follows the idea, the two states built on it, and the disputes over how to count and explain what happened.</p>
+        <div class="meta">
+          <span class="label">16 chapters</span>
+          <span class="label">9 interactive figures</span>
+          <span class="label">1830 → today</span>
+        </div>
+      </div>
+      <figure class="hero-map" id="hero-states" style="margin:0">
+        <div class="chart-wrap"><svg role="img" aria-label="Schematic tile map of the eight federal units of Yugoslavia, each labelled with the state that held it at the chosen date"></svg></div>
+        <div class="controls" style="margin-top:10px"><div class="ctl"><label for="hs-step">Date <output></output></label><input type="range" id="hs-step" min="0" max="10" step="1" value="3"></div></div>
+        <p class="hs-cap"></p>
+      </figure>
+    </section>
+
+    <section class="chapter" id="prologue" data-year="Pro" data-short="St. Vitus's Day">
+      <div class="chapter-head"><span class="label kicker">Prologue</span><h2>One date, six times</h2></div>
+      <div class="prose">
+        <p class="lede">On 28 June 1389 a Serbian-led army fought the Ottomans at Kosovo Polje. The battle's military result is unclear, but later Serbian epic made it the moment a nation chose a heavenly kingdom over an earthly one. The date is Vidovdan, St. Vitus's Day.</p>
+        <p>The date keeps returning. Gavrilo Princip shot Archduke Franz Ferdinand in Sarajevo on Vidovdan 1914. The first constitution of the South Slav kingdom passed on Vidovdan 1921. The Cominform published its expulsion of Yugoslavia on 28 June 1948. Slobodan Milošević addressed a vast crowd at Kosovo Polje on the battle's 600th anniversary in 1989. Serbia's government sent him to The Hague on 28 June 2001.</p>
+        <p>Some of these dates were chosen for their meaning and some were coincidence. Together they show the difficulty that faces anyone writing this history: the people in it were already arguing about history while they made it. Numbers of the dead became political weapons, and so did medieval battles. Where a number is disputed, this volume gives the range and says who produced it.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="idea" data-year="1830" data-short="The idea">
+      <div class="chapter-head"><span class="year">1830</span><span class="label kicker">Chapter 1 · Before the state</span><h2>An idea among empires</h2></div>
+      <div class="prose">
+        <p class="lede">In the early nineteenth century the South Slavs lived under two empires. The Habsburgs held Slovenes and Croats, and many Serbs along their military frontier. The Ottomans held Bosnia, Macedonia, Kosovo and, until its uprisings of 1804 and 1815, Serbia.</p>
+        <p>Centuries of imperial rule had laid down the religious map that later mattered so much. Croats and Slovenes were Catholic. Serbs, Montenegrins and Macedonians were largely Orthodox. In Bosnia a substantial population had converted to Islam under Ottoman rule, and Albanians were divided among Islam, Catholicism and Orthodoxy. Serbo-Croatian speakers shared a language across the religious lines, which gave the Yugoslav idea its starting point.</p>
+        <p>Ljudevit Gaj's Illyrian movement of the 1830s argued in Zagreb that the South Slavs were one people. In 1850 writers including the Serbian reformer Vuk Karadžić signed the Vienna Literary Agreement, which set a common literary standard on the Štokavian dialect. Bishop Josip Juraj Strossmayer backed a Yugoslav Academy in Zagreb, founded in 1866. Yugoslavism was mostly a Croatian intellectual program at first: a way for a small nation inside Austria-Hungary to gain weight.</p>
+        <p>Serbia's statesmen reasoned from a different position. Ilija Garašanin's secret <em>Načertanije</em> of 1844 sketched an expanded Serbian state. Historians still dispute whether it was a Greater Serbian blueprint or a broader South Slav plan. The two programs, a union of equals and an enlarged Serbia, would share one country after 1918 without ever being reconciled.</p>
+        <h3>The road to Sarajevo</h3>
+        <p>The Congress of Berlin in 1878 made Serbia and Montenegro independent and let Austria-Hungary occupy Bosnia, which Vienna annexed in 1908. Serbia doubled its territory in the Balkan Wars of 1912–13, taking Kosovo and much of Macedonia. Princip, a Bosnian Serb in the Young Bosnia movement, fired in 1914 with weapons obtained through Serbian military conspirators. Serbia then lost a very large share of its population in the First World War, among the highest proportions of any combatant. That sacrifice shaped how Serbs understood the state that followed.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="kingdom" data-year="1918" data-short="The first state">
+      <div class="chapter-head"><span class="year">1918</span><span class="label kicker">Chapter 2 · The kingdom</span><h2>A state with two theories of itself</h2></div>
+      <div class="prose">
+        <p class="lede">In exile during the war, the Yugoslav Committee of Habsburg South Slavs and the Serbian government signed the Corfu Declaration in July 1917, promising one kingdom under the Serbian dynasty. On 1 December 1918, with Italian troops advancing on the Adriatic coast, Prince Regent Alexander proclaimed the Kingdom of Serbs, Croats and Slovenes.</p>
+        <p>The Vidovdan Constitution of 28 June 1921 made the kingdom centralist. It passed with 223 votes in a 419-seat assembly, with 285 deputies present. Stjepan Radić's Croatian Peasant Party, the leading party among Croats, had stayed away. Croats therefore lived under a founding document their main party had never helped write.</p>
+        <p>On 20 June 1928 the Radical deputy Puniša Račić drew a revolver on the floor of the assembly and shot five Croatian Peasant Party deputies. Radić died of his wound on 8 August. In January 1929 King Alexander abolished the constitution, banned ethnic and religious parties, and renamed the country Yugoslavia. New administrative regions, the banovinas, were drawn to cut across historic borders.</p>
+        <p>Alexander was assassinated in Marseille on 9 October 1934 by a Macedonian revolutionary working with the Croatian fascist Ustaše. In August 1939 the Cvetković–Maček Agreement created an autonomous Banovina of Croatia, covering about a third of the country, with its own parliament. Serbs were about a fifth of its population. Serbian critics saw too much conceded, and Croatian nationalists too little. The settlement had two years to work.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="war" data-year="1941" data-short="Occupation">
+      <div class="chapter-head"><span class="year">1941</span><span class="label kicker">Chapter 3 · The Second World War</span><h2>Four wars at once</h2></div>
+      <div class="prose">
+        <p class="lede">On 25 March 1941 Yugoslavia signed the Tripartite Pact. Two days later officers overthrew the regency. Germany bombed Belgrade on 6 April and the army capitulated within two weeks.</p>
+        <p>The Axis divided the country. Germany and Italy partitioned Slovenia, with Hungary taking a smaller share. Hungary took the Bačka, Bulgaria most of Macedonia, Italy much of Dalmatia, and an Italian-controlled Albania took most of Kosovo. Germany ruled Serbia through occupation. The Independent State of Croatia (NDH), proclaimed on 10 April under Ante Pavelić's Ustaše, included all of Bosnia.</p>
+        <p>The NDH set out to destroy its Serb, Jewish and Roma populations through mass killing, expulsion and forced conversion. Its largest camp complex was at Jasenovac. Serb Chetnik forces under Draža Mihailović, loyal to the king in exile, fought an intermittent resistance, and some commanders collaborated with Italy and Germany. Chetnik units massacred Muslims and Croats in eastern Bosnia and the Sandžak.</p>
+        <p>Josip Broz Tito's Communist-led Partisans recruited across national lines under the slogan "brotherhood and unity". Tomasevich and others describe the conflict as several wars at once: against occupation, among national movements, and for the revolution that would decide the postwar order. The Partisan assemblies at Bihać in November 1942 and Jajce in November 1943 laid out a federal state. Britain moved its support from Mihailović to Tito in 1943, Belgrade fell to Partisan and Soviet forces in October 1944, and the Partisans won the country.</p>
+        <p>The war's last act was retribution. In May 1945 British forces near Bleiburg in Austria turned back columns of NDH soldiers and civilians, and Partisans killed very many of them, along with Slovene and other anti-Communist forces. Death tolls for these reprisals remain disputed. The monarchy was abolished on 29 November 1945.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="count" data-year="1985" data-short="Counting the dead">
+      <div class="chapter-head"><span class="year">1985</span><span class="label kicker">Chapter 4 · Arithmetic</span><h2>How 1.7 million became one million</h2></div>
+      <div class="prose">
+        <p class="lede">In 1946 Yugoslavia told the International Reparations Commission in Paris that it had lost 1,706,000 people. The figure became an official truth for four decades.</p>
+        <p>It rested on a confusion. A statistician had calculated a demographic loss of about 1.7 million, meaning the gap between the population Yugoslavia would have had and the one it did have. That gap includes children never born and people who emigrated. Edvard Kardelj presented the whole gap as war dead. The calculation can be written in one line:</p>
+        \[ D \;=\; P_{1941}(1+g)^{7} \;-\; P_{1948} \;-\; B \;-\; M \]
+        <p>Here \(D\) is deaths, \(g\) the growth rate the population would have had, \(B\) the births lost and \(M\) net migration.</p>
+      </div>
+      <figure class="bench" id="fig-deficit">
+        <div class="bench-head"><span class="fig">Fig. 4.1</span><span class="label">Interactive</span><h4>A population deficit is not a death toll</h4></div>
+        <div class="controls">
+          <div class="ctl"><label for="df-g">Assumed growth <output></output></label><input type="range" id="df-g" min="0.6" max="1.6" step="0.05" value="1.2"></div>
+          <div class="ctl"><label for="df-b">Births lost <output></output></label><input type="range" id="df-b" min="0" max="0.9" step="0.05" value="0.4"></div>
+          <div class="ctl"><label for="df-m">Net emigration <output></output></label><input type="range" id="df-m" min="0" max="0.5" step="0.05" value="0.2"></div>
+        </div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Bars showing the population deficit, the subtraction of lost births and emigration, and the implied deaths, against reference lines for the official and demographers' figures"></svg></div></div>
+        <div class="readouts"></div>
+        <figcaption class="caption">Set births and emigration to zero and the deficit is read as deaths, which is the 1946 error. The 1948 census count is real (15.77 million). The 1941 base (15.97 million) and the three sliders are illustrative, chosen to show how the accounting works; they do not reproduce either demographer's detailed model. Try varying growth by a few tenths of a percent to see how sensitive any such estimate is.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>In the 1980s two researchers independently redid the sums. Bogoljub Kočović, a Serb working in emigration, published 1,014,000 in 1985. Vladimir Žerjavić, a Croat, published 1,027,000 in 1989. People on opposite sides of the national argument had reached almost the same total.</p>
+      </div>
+      <figure class="bench" id="fig-demog">
+        <div class="bench-head"><span class="fig">Fig. 4.2</span><span class="label">Hover</span><h4>Two demographers, one total</h4></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Dot plot comparing Kočović and Žerjavić estimates of war losses by national group"></svg></div></div>
+        <figcaption class="caption">Actual wartime losses by group, real published estimates. The largest disagreement in relative terms is over Montenegrins, whose boundary with Serbs was drawn differently. Kočović also estimated relative losses: 77.9% of Jews, 31.4% of Roma, 6.9% of Serbs, 5.4% of Croats. Totals include groups not shown on every row.</figcaption>
+      </figure>
+      <div class="prose">
+        <p>No single number has been fought over more than the death toll at Jasenovac. The claims run across more than an order of magnitude, and the claimed figure has often predicted the claimant's politics. Serbian nationalist writers advanced numbers approaching a million. In 1989 Franjo Tuđman, later Croatia's president, wrote a book minimizing the crime. Name-by-name lists have narrowed the range. The memorial site's list held 83,145 names by 2013: 47,627 Serbs, 16,173 Roma, 13,116 Jews, 4,255 Croats and 1,128 Muslims, with the list still open to additions.</p>
+      </div>
+      <figure class="bench" id="fig-jas">
+        <div class="bench-head"><span class="fig">Fig. 4.3</span><span class="label">Hover</span><h4>Estimates of the dead at Jasenovac</h4></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Estimates of Jasenovac deaths on a logarithmic axis, from about fifty thousand to six hundred thousand"></svg></div></div>
+        <figcaption class="caption">Logarithmic axis, real published estimates. Blue marks the two most widely cited modern references. The 1964 counts were incomplete and are not upper bounds. Estimates outside this chart also exist, from about 30,000 to more than a million; the extremes have little documentary support.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="split" data-year="1948" data-short="The split">
+      <div class="chapter-head"><span class="year">1948</span><span class="label kicker">Chapter 5 · Tito and Stalin</span><h2>Expelled from the bloc</h2></div>
+      <div class="prose">
+        <p class="lede">Yugoslavia's Communists had taken power largely through their own armies, and this gave them unusual confidence. Tito pursued his own policy on Albania, Greece and a Balkan federation. By spring 1948 Moscow and Belgrade were exchanging angry letters.</p>
+        <p>The Cominform's resolution expelling Yugoslavia appeared on 28 June 1948. Tito's regime survived by turning on Stalin's sympathizers among its own members. Those accused of siding with Moscow were sent to camps, most notoriously the island of Goli Otok, opened in 1949. Aleksandar Ranković is reported to have said that 51,000 people were killed, imprisoned or sentenced to forced labour; the figure comes down to us secondhand and should be held loosely.</p>
+        <p>Stalin's economic blockade forced Tito toward Western credit and military aid, which the Truman administration provided. Yugoslavia then needed an ideology that could distinguish it from the country that had expelled it.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="self" data-year="1950" data-short="Self-management">
+      <div class="chapter-head"><span class="year">1950</span><span class="label kicker">Chapter 6 · The third way</span><h2>Factories to the workers, and a foreign policy of one's own</h2></div>
+      <div class="prose">
+        <p class="lede">Milovan Djilas, Edvard Kardelj and Boris Kidrič devised the answer: workers' self-management. A June 1950 law created elected workers' councils, and Marxist texts on the withering of the state supplied the justification.</p>
+        <p>In practice the Party retained control of appointments and strategy, and Djilas himself became its sharpest critic. He was expelled in 1954, and his book <em>The New Class</em> (1957) argued that the Communist bureaucracy had become a ruling class. He spent years in prison.</p>
+        <p>Abroad, Tito joined Nehru and Nasser in building the Non-Aligned Movement, whose first summit met in Belgrade in September 1961. At home, the economy grew quickly, the 1965 market reform opened the country further, and passports let large numbers of workers go to West Germany and elsewhere. Yugoslavs could travel in a way people behind the Iron Curtain could not. Those remittances and that openness are a large part of the nostalgia that persists today.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="income" data-year="1953" data-short="Rich and poor">
+      <div class="chapter-head"><span class="year">1953</span><span class="label kicker">Chapter 7 · The regional gap</span><h2>A federation of several economies</h2></div>
+      <div class="prose">
+        <p class="lede">Yugoslavia ran from the Alps to the Ottoman south, and the income gap between its ends was very wide for a single state. The federal government redistributed through a Fund for the Accelerated Development of the Underdeveloped Republics and Kosovo, set up in 1965.</p>
+        <p>The transfers satisfied no one. Slovenes and Croats resented paying. Kosovars saw investment go into heavy industry and extraction that created few jobs. Kosovo's birth rate, the highest in the country, meant that even real growth divided among more people each year. Serbia, in the middle, could present itself as an exploited party in either direction.</p>
+      </div>
+      <figure class="bench" id="fig-income">
+        <div class="bench-head"><span class="fig">Fig. 7.1</span><span class="label">Interactive</span><h4>Convergence that did not happen</h4></div>
+        <div class="controls"><div class="ctl"><label for="in-unit">Highlight</label><select id="in-unit"></select></div></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Per capita output index for eight federal units from 1953 to 1989"></svg></div></div>
+        <div class="readouts"></div>
+        <figcaption class="caption">Per capita output, indexed so that the country is about 100. Values are as tabulated in the Wikipedia article on the economy of the SFRY; its underlying citation could not be traced for this volume, so treat single values as approximate. The direction is well established in the literature. "Serbia" here means Serbia proper. Slovenia pulled away and Kosovo fell behind, and the Slovenia-to-Kosovo ratio more than doubled in 36 years.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="federal" data-year="1974" data-short="The constitution">
+      <div class="chapter-head"><span class="year">1974</span><span class="label kicker">Chapter 8 · Federalism</span><h2>Designing for the day Tito dies</h2></div>
+      <div class="prose">
+        <p class="lede">The national question came back in the 1960s. In July 1966 Tito removed Aleksandar Ranković, head of the secret police and the leading centralist. In 1968 Albanians demonstrated in Kosovo for republic status. The 1971 census allowed people to identify as Muslims in the national sense, recognizing a nation that had long been asked to choose between being Serb or Croat.</p>
+        <p>In Croatia the 1971 reform movement known as the Croatian Spring demanded more control over foreign currency earnings and greater cultural autonomy. Tito crushed it after a meeting at Karađorđevo in December 1971, then purged Serbia's liberal leaders in 1972. Having dismissed reformers in both places, he gave the republics much of what the reformers had sought.</p>
+        <p>The 1974 Constitution, with 406 original articles, was among the longest in the world. It reduced the federal Presidency to nine members: one from each republic and province and, until 1988, the head of the League of Communists. Tito was president for life. After him, the chair would rotate each year. Vojvodina and Kosovo, formally within Serbia, received near-equal federal standing. Many Serbs came to regard that arrangement as a grievance: Serbia alone was divided.</p>
+        <p>Parity among units ignored population, as the figure shows. Serbia's leaders later demanded "one person, one vote". Slovenes understood what that would mean.</p>
+      </div>
+      <figure class="bench" id="fig-pres">
+        <div class="bench-head"><span class="fig">Fig. 8.1</span><span class="label">Interactive</span><h4>Eight votes, March 1991</h4></div>
+        <div class="controls">
+          <div class="ctl"><label for="pr-mode">Decision rule</label><select id="pr-mode"><option value="seat">Parity: 5 of 8 seats</option><option value="pop">One person, one vote (population-weighted)</option><option value="all">Consensus: all 8</option></select></div>
+          <div class="ctl"><span class="lab">Scenarios</span><div class="btns"><button id="pr-first" type="button">First vote</button><button id="pr-second" type="button">Kosovo defects</button><button id="pr-swing" type="button">If Bosnia had agreed</button></div></div>
+        </div>
+        <div class="pr-votes" style="margin:12px 0"></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Banzhaf power index for each of eight presidency seats under the selected decision rule"></svg></div></div>
+        <div class="readouts"></div>
+        <figcaption class="caption">Tick seats to vote for emergency powers. Vermilion bars are yes votes. Bar length is the Banzhaf index, the share of all possible winning coalitions in which a member's vote is decisive; it is computed exactly over all 256 coalitions, using 1991 census populations for the weighted rule. Under parity all eight have equal power. Under population weighting Serbia proper, Croatia and Bosnia dominate, and Montenegro's vote almost never matters. Accounts of the March 1991 votes differ in their details (see Chapter 10).</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="debt" data-year="1980" data-short="Debt">
+      <div class="chapter-head"><span class="year">1980</span><span class="label kicker">Chapter 9 · The bill</span><h2>After Tito, the debt came due</h2></div>
+      <div class="prose">
+        <p class="lede">Tito died in Ljubljana on 4 May 1980. The country held together under the slogan "After Tito, Tito", and the arrangements he had designed began rotating on schedule. It also owed about $19 billion.</p>
+        <p>Yugoslavia had borrowed heavily in the 1970s to sustain consumption and investment after the oil shock. Rising interest rates and falling export demand brought a crisis in the early 1980s, followed by IMF stabilization programs. Living standards fell through the decade and strikes spread.</p>
+        <p>Susan Woodward has argued that this was the core of the collapse. Austerity imposed from the center undermined the federal bargain, because every republic was fighting to shift the cost onto the others. Her reading is influential and contested, and several historians give more weight to nationalist leaderships' choices. Both factors were clearly in play.</p>
+      </div>
+      <figure class="bench" id="fig-econ">
+        <div class="bench-head"><span class="fig">Fig. 9.1</span><span class="label">Interactive</span><h4>Debt, inflation, unemployment</h4></div>
+        <div class="controls"><div class="ctl"><label for="ec-m">Series</label><select id="ec-m"><option value="debt">Foreign debt</option><option value="inf">Inflation</option><option value="un">Unemployment</option></select></div></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Selected data points for Yugoslav debt, inflation or unemployment from 1965 to 1989"></svg></div></div>
+        <figcaption class="caption">Real data, at selected years only: published series are patchy, and lines between points are for reading only. Debt measures differ by source. Inflation for 1989 is especially uncertain, with annual estimates from 1,000% to 2,700%; the CIA reported an annualized rate above 16,000% in October of that year. Ante Marković's program of December 1989, which pegged the dinar to the Deutsche Mark, ended the hyperinflation for a time.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="milosevic" data-year="1987" data-short="Milošević">
+      <div class="chapter-head"><span class="year">1987</span><span class="label kicker">Chapter 10 · Nationalism from above</span><h2>The party discovers the nation</h2></div>
+      <div class="prose">
+        <p class="lede">Kosovo was the fuse. In spring 1981 Albanian student protests spread across the province, and a state of emergency followed on 2 April. Serbs and Montenegrins left Kosovo in growing numbers during the decade, for reasons that are still argued over: pressure and harassment, economics, or both.</p>
+        <p>In September 1986 a draft memorandum from the Serbian Academy of Sciences and Arts leaked to the newspaper <em>Večernje novosti</em>. It claimed Serbs in Kosovo faced genocide and that Serbia had been exploited by the federal order. The Academy never adopted it. Milošević, then a rising Party official, at first stayed publicly distant from it.</p>
+        <p>He visited Kosovo Polje on 24 April 1987 and was filmed telling a Serb crowd that no one should dare beat them. At the Party's Eighth Session that September he displaced his mentor Ivan Stambolić. Organized "anti-bureaucratic" rallies then toppled the leaderships of Vojvodina in October 1988 and Montenegro in January 1989. Kosovo's autonomy was stripped in March 1989, despite miners' strikes at Trepča. Milošević now effectively controlled four of eight seats on the Presidency.</p>
+        <p>The League of Communists met for its 14th Congress in January 1990. The Slovene delegation walked out on 23 January, followed by the Croats, and the party that had held the country together ceased to function.</p>
+        <h3>The March 1991 votes</h3>
+        <p>In March 1991, after large opposition protests in Belgrade, Defence Minister Veljko Kadijević asked the Presidency to approve emergency measures. The Serbian bloc held four votes and needed five. Bosnia's Bogić Bogićević refused to supply the fifth. In a further vote the Kosovo member Riza Sapunxhiu moved away from the bloc, and he was soon recalled. The standard narrative comes from Silber and Little; some detail is contested, and Sapunxhiu's exact vote is reported inconsistently. In May the rotation itself jammed when the Serbian bloc blocked Stipe Mesić, a Croat, from taking the chair until 1 July.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="ballots" data-year="1990" data-short="The ballots">
+      <div class="chapter-head"><span class="year">1990</span><span class="label kicker">Chapter 11 · Borders</span><h2>Free elections, and who was left outside</h2></div>
+      <div class="prose">
+        <p class="lede">Multi-party elections arrived in 1990 and were held republic by republic. No all-Yugoslav election ever took place. Voters therefore chose governments within republics, and politicians had every reason to appeal to the largest group within them.</p>
+        <p>Slovenia's opposition coalition won in April. Franjo Tuđman's Croatian Democratic Union won in Croatia in April and May, turning a plurality of the vote into a large majority of seats. In Serbia in December, Milošević's Socialists took 194 of 250 seats while Kosovo Albanian parties boycotted. In Bosnia in November, the vote divided almost entirely along national lines: in the Chamber of Citizens the Party of Democratic Action took 43 seats, the Serbian Democratic Party 34 and the Croatian Democratic Union 21.</p>
+        <p>Then the question became what a border was. In its 1990 constitution Croatia changed the status of Serbs from a constituent nation to a minority. Serbs in the Krajina began their "log revolution" in August 1990. Slovenia voted for independence in December 1990 with 88.5% of all electors in favour. Slovenia and Croatia declared independence on 25 June 1991.</p>
+        <p>The European Community asked Robert Badinter's commission of constitutional judges for guidance. In November 1991 it concluded that Yugoslavia was "in the process of dissolution". In January 1992 it held that internal republic boundaries would become international frontiers, unalterable except by agreement, applying the doctrine of <em>uti possidetis</em> from decolonization. Serbs in Bosnia and Croatia were entitled to minority rights, and not to their own state.</p>
+        <p>Bosnia is where the logic reached its crisis. Serbs were 32% of its population in 1981, Croats 18.4%, and Muslims 39.5%. Nobody had a majority. The figure shows how many people that rule left on the wrong side of a line.</p>
+      </div>
+      <figure class="bench" id="fig-border">
+        <div class="bench-head"><span class="fig">Fig. 11.1</span><span class="label">Interactive</span><h4>What a republic border does to a nation</h4></div>
+        <div class="controls">
+          <div class="ctl"><label for="bo-n">Nation</label><select id="bo-n"></select></div>
+          <div class="ctl"><label class="chk" for="bo-k"><input type="checkbox" id="bo-k"> Treat Kosovo as part of Serbia</label></div>
+        </div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Number of people of the selected nation living in each federal unit in 1981"></svg></div></div>
+        <div class="readouts"></div>
+        <figcaption class="caption">1981 census counts assembled from the republic tables, which sum to within a few hundred of the national totals for most groups. Blue is the home unit, vermilion is outside it. About a quarter of Serbs and more than a fifth of Croats would be on the far side of a republic frontier. Toggle Kosovo and watch the Albanian home change: a border is an argument about which unit counts. The Slovene count outside the two listed units is unassigned in the available tables. People who declared as Yugoslavs, 5.4% of the country in 1981, are absent from these bars.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="wars" data-year="1991" data-short="Slovenia, Croatia">
+      <div class="chapter-head"><span class="year">1991</span><span class="label kicker">Chapter 12 · The first wars</span><h2>Ten days, and four years</h2></div>
+      <div class="prose">
+        <p class="lede">The war in Slovenia lasted from 27 June to 7 July 1991 and ended with the Brioni Accords. Sources give 44 or 45 federal army dead and 19 Slovene defenders, plus civilians. Slovenia had almost no Serb population for Belgrade to claim.</p>
+        <p>Croatia had 531,502 Serbs in 1981. The Yugoslav People's Army, increasingly Serbian in command, joined local Serb forces in carving out the Republic of Serbian Krajina over about a quarter of Croatia. Vukovar fell after an 87-day siege on 18 November 1991, and Serb forces then took more than 200 prisoners from its hospital and killed them at Ovčara. Germany's recognition of Slovenia and Croatia in December 1991, ahead of its EC partners, has been blamed for accelerating the war, though historians disagree about how much it changed.</p>
+        <p>A UN-monitored ceasefire held from January 1992 until 1995. In Operation Storm, 4–7 August 1995, Croatia retook the Krajina and between 150,000 and 200,000 Serbs fled. The ICTY convicted Croatian generals at trial and then acquitted them on appeal, holding that the evidence did not establish a joint criminal enterprise. The International Court of Justice in 2015 dismissed the claims of genocide brought by Croatia and Serbia against each other. Croatia's war left about 15,000 dead or missing on its side and between 7,000 and 8,400 on the Serb side.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="bosnia" data-year="1992" data-short="Bosnia">
+      <div class="chapter-head"><span class="year">1992</span><span class="label kicker">Chapter 13 · The worst of it</span><h2>Bosnia and Herzegovina</h2></div>
+      <div class="prose">
+        <p class="lede">Bosnia's referendum of 29 February and 1 March 1992 returned 99.7% for independence on a 63.4% turnout. Most Bosnian Serbs boycotted it. War began in April, and the European Community recognized Bosnia on 6 April.</p>
+        <p>Bosnian Serb forces under Radovan Karadžić and Ratko Mladić, supported from Belgrade, seized around two thirds of the country within months. Ethnic cleansing, the term that entered international usage in this war, drove non-Serbs out through killing, rape, camps and terror. Omarska and Keraterm, near Prijedor, were exposed by British journalists in August 1992. A Bosniak–Croat war within the war, from 1992 to 1994, destroyed Mostar's old bridge in November 1993, and the Washington Agreement of March 1994 ended that conflict.</p>
+        <p>Sarajevo was besieged from April 1992 to February 1996, the longest siege of a capital in modern European history. About 14,000 people were killed, thousands of them civilians.</p>
+        <h3>Srebrenica</h3>
+        <p>In July 1995 Bosnian Serb forces overran the UN "safe area" of Srebrenica, defended by a lightly armed Dutch battalion. Over the following days they systematically killed about 8,000 Bosniak men and boys. The Federal Commission's preliminary list has 8,372 names, the Book of the Dead 8,331, and the International Commission on Missing Persons had identified 6,993 by DNA as of July 2020. Both the ICTY and the International Court of Justice (2007) ruled that the massacre was genocide. The ICJ found Serbia responsible for failing to prevent it and to punish those responsible, and not responsible for committing it.</p>
+        <p>After a second market massacre at Sarajevo in August 1995, NATO launched Operation Deliberate Force, and the balance on the ground shifted against the Serbs. The Dayton Agreement, concluded on 21 November 1995, kept Bosnia as a single state of two entities, with 51% of the territory in the Federation and 49% in Republika Srpska, and a three-member rotating presidency. It ended the fighting and froze the war's outcome into a constitution.</p>
+      </div>
+      <figure class="bench" id="fig-bih">
+        <div class="bench-head"><span class="fig">Fig. 13.1</span><span class="label">Interactive</span><h4>A smaller number, better known</h4></div>
+        <div class="controls"><div class="ctl"><label for="bh-v">View</label><select id="bh-v"><option value="claims">Estimates and claims</option><option value="group">By group, two studies</option></select></div></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="Bars comparing estimates of Bosnian War deaths, or a comparison of two studies by national group"></svg></div></div>
+        <figcaption class="caption">Real published estimates. Blue marks record-based counts, vermilion earlier estimates; the frequently quoted 200,000 often folded in missing and injured people. The RDC Book of the Dead is a name-by-name database whose total has been revised over time; published tallies include about 97,000 and 101,040. Lower counts did not reduce the moral weight of the war. They made it possible to establish who died, and they showed that Bosniaks were about two thirds of the dead.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="kosovo" data-year="1998" data-short="Kosovo">
+      <div class="chapter-head"><span class="year">1998</span><span class="label kicker">Chapter 14 · Where it began</span><h2>Kosovo and the last war</h2></div>
+      <div class="prose">
+        <p class="lede">After 1989, Kosovo Albanians were pushed out of state jobs and schools. Under Ibrahim Rugova they built a nonviolent parallel society with its own schools and clinics. Dayton left them out, and the Kosovo Liberation Army's insurgency grew in its wake.</p>
+        <p>Open war began in early 1998. After the Račak killings of January 1999 and the failure of the Rambouillet talks, NATO bombed Yugoslavia from 24 March to 10 June 1999, without Security Council authorization. Serbian forces expelled some 850,000 Albanians during the campaign. The Humanitarian Law Center documented about 13,500 killed or missing in the war, mainly Albanians, and also including more than a thousand Serbs. NATO strikes killed roughly 490 to 530 civilians by Human Rights Watch's count; Serbian estimates are higher. The legality and the wisdom of the intervention are still debated.</p>
+        <p>The Kumanovo Agreement and UN Security Council Resolution 1244 of June 1999 placed Kosovo under UN administration. Reprisals drove out many Serbs and Roma after the war. Milošević fell to a popular uprising on 5 October 2000.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="hague" data-year="1993" data-short="The tribunal">
+      <div class="chapter-head"><span class="year">1993</span><span class="label kicker">Chapter 15 · Judgment</span><h2>The Hague</h2></div>
+      <div class="prose">
+        <p class="lede">The UN Security Council created the International Criminal Tribunal for the former Yugoslavia in May 1993, the first international war crimes court since Nuremberg and Tokyo. It closed on 31 December 2017.</p>
+        <p>Milošević died in his cell on 11 March 2006, before a verdict. Karadžić was sentenced to 40 years in 2016, raised to life on appeal in 2019. Mladić received a life sentence in 2017, upheld in 2021. The tribunal also established a large body of facts, and many of them are still refused by political leaders in the region.</p>
+      </div>
+      <figure class="bench" id="fig-icty">
+        <div class="bench-head"><span class="fig">Fig. 15.1</span><span class="label">Hover</span><h4>What became of 161 accused</h4></div>
+        <div class="stage one"><div class="chart-wrap"><svg role="img" aria-label="One square for each of the 161 people indicted by the tribunal, coloured by outcome"></svg></div></div>
+        <figcaption class="caption">One square per person, from the tribunal's own key-figures page (September 2023). The Residual Mechanism has handled remaining appeals and retrials since the tribunal closed.</figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="after" data-year="2008" data-short="Explanations">
+      <div class="chapter-head"><span class="year">2008</span><span class="label kicker">Chapter 16 · Afterlives</span><h2>Seven countries, and competing explanations</h2></div>
+      <div class="prose">
+        <p class="lede">The last pieces separated peacefully or nearly so. The Ohrid Agreement ended a short insurgency in Macedonia in 2001. Montenegro's June 2006 independence referendum passed with 55.5%, just above the 55% threshold. Kosovo declared independence on 17 February 2008, and in 2010 the International Court of Justice advised that this did not violate international law. Slovenia joined the European Union in 2004 and Croatia in 2013.</p>
+        <h3>Why did it happen?</h3>
+        <p>In the early 1990s many Western commentators spoke of "ancient hatreds". Historians have largely rejected that account: Serbs and Croats had no long record of fighting each other before the twentieth century, intermarriage was common in cities, and Bosnia's communities had lived side by side for centuries. Several explanations now compete and overlap.</p>
+        <p><strong>Elites.</strong> V. P. Gagnon argues that conservative leaders used violence to demobilize a rising challenge at home, and that nationalism served as a means of holding power. <strong>Economics.</strong> Woodward stresses debt, austerity and the collapse of the federal bargain. <strong>Institutions.</strong> The federal design made republics the arena of politics and left the center nothing to hold them with, as Chapters 8 and 11 show. <strong>Memory.</strong> The unprocessed killing of the 1940s gave leaders a stock of fear to call on, which is why the arguments in Chapter 4 mattered in 1990. <strong>Culture.</strong> Andrew Baruch Wachtel traces the decline of a shared Yugoslav cultural project. Sabrina Ramet and others emphasize failures of legitimacy.</p>
+        <p>The Yugoslav idea had many failures, and it also produced real achievements. Some 1.2 million people called themselves Yugoslavs in 1981. Literary languages, a common popular culture and the memories of those who lived there outlasted the state. A person born in Belgrade in 1950 could by 2006 have lived in five differently named states without moving house.</p>
+        <p class="callout"><span class="label">A note on evidence</span>Population counts, tribunal totals and the Dayton terms in this volume are documentary. Interpretations of motive, and estimates such as those in Chapter 4, are the work of historians who disagree.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="ref" data-year="Ref" data-short="Glossary, sources">
+      <div class="chapter-head"><span class="label kicker">Reference</span><h2>Glossary and sources</h2></div>
+      <dl class="glossary">
+        <dt>AVNOJ</dt><dd>Anti-Fascist Council of the People's Liberation of Yugoslavia, the Partisan assembly.</dd>
+        <dt>Banovina</dt><dd>Administrative region of the interwar kingdom.</dd>
+        <dt>Chetniks</dt><dd>Serb royalist and nationalist forces in the Second World War.</dd>
+        <dt>JNA</dt><dd>Yugoslav People's Army.</dd>
+        <dt>NDH</dt><dd>Independent State of Croatia, the Axis client state of 1941–45.</dd>
+        <dt>Self-management</dt><dd>Yugoslav doctrine of enterprise control by elected workers' councils.</dd>
+        <dt>Ustaše</dt><dd>Croatian fascist movement that ruled the NDH.</dd>
+        <dt>Uti possidetis</dt><dd>Doctrine that administrative borders become international frontiers on independence.</dd>
+        <dt>Vidovdan</dt><dd>St. Vitus's Day, 28 June.</dd>
+      </dl>
+      <h3 style="margin-top:32px">Sources</h3>
+      <ol class="sources">
+        <li>Lampe, J. R. (2000). <em>Yugoslavia as History: Twice There Was a Country</em>, 2nd ed. Cambridge University Press.</li>
+        <li>Banac, I. (1984). <em>The National Question in Yugoslavia: Origins, History, Politics</em>. Cornell University Press.</li>
+        <li>Tomasevich, J. (1975, 2001). <em>War and Revolution in Yugoslavia, 1941–1945</em>, 2 vols. Stanford University Press.</li>
+        <li>Kočović, B. (1985). <em>Žrtve drugog svetskog rata u Jugoslaviji</em>. London: Naše delo. Žerjavić, V. (1989). <em>Gubici stanovništva Jugoslavije u drugom svjetskom ratu</em>. Zagreb. Figures as tabulated in "World War II casualties in Yugoslavia", Wikipedia, read November 2026.</li>
+        <li>Jasenovac Memorial Site name list; United States Holocaust Memorial Museum estimates; survey of estimates as compiled in "Jasenovac concentration camp", Wikipedia, read November 2026.</li>
+        <li>Woodward, S. L. (1995). <em>Balkan Tragedy: Chaos and Dissolution after the Cold War</em>. Brookings Institution.</li>
+        <li>Silber, L. and Little, A. (1996). <em>Yugoslavia: Death of a Nation</em>. Penguin.</li>
+        <li>Ramet, S. P. (2006). <em>The Three Yugoslavias: State-Building and Legitimation, 1918–2005</em>. Indiana University Press.</li>
+        <li>Gagnon, V. P. (2004). <em>The Myth of Ethnic War: Serbia and Croatia in the 1990s</em>. Cornell University Press.</li>
+        <li>Wachtel, A. B. (1998). <em>Making a Nation, Breaking a Nation</em>. Stanford University Press.</li>
+        <li>Malcolm, N. (1994). <em>Bosnia: A Short History</em>; (1998). <em>Kosovo: A Short History</em>. Macmillan.</li>
+        <li>Federal Statistical Office census results for 1961–1991 and republic tables, as compiled in Wikipedia's demographic articles for Yugoslavia and each republic, read November 2026.</li>
+        <li>"Economy of the Socialist Federal Republic of Yugoslavia", Wikipedia, read November 2026 (regional index; debt, inflation and unemployment tables). CIA, <em>National Intelligence Daily</em> and World Factbook entries, 1989–1990.</li>
+        <li>Arbitration Commission of the Conference on Yugoslavia, Opinions 1–3, <em>European Journal of International Law</em> 3 (1992), 182ff; Opinions 4–10, 4 (1993), 74ff.</li>
+        <li>Tabeau, E. and Bijak, J. (2005). War-related deaths in the 1992–1995 armed conflicts in Bosnia and Herzegovina. <em>European Journal of Population</em> 21, 187–215. Research and Documentation Center, Sarajevo, <em>The Bosnian Book of the Dead</em>; ICTY Demographic Unit (2010).</li>
+        <li>International Court of Justice: <em>Bosnia and Herzegovina v. Serbia and Montenegro</em> (2007); <em>Croatia v. Serbia</em> (2015); Accordance with International Law of the Unilateral Declaration of Independence in Respect of Kosovo, Advisory Opinion (2010).</li>
+        <li>International Criminal Tribunal for the former Yugoslavia, "Key figures of the cases" (2023); <em>Prosecutor v. Krstić</em>, Trial (2001) and Appeals (2004) judgments.</li>
+        <li>Humanitarian Law Center, <em>The Kosovo Memory Book</em>; Human Rights Watch (2000), <em>Civilian Deaths in the NATO Air Campaign</em>.</li>
+        <li>General Framework Agreement for Peace in Bosnia and Herzegovina (1995); UN Security Council Resolution 1244 (1999).</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">LearnAnything · Volume 16 · Figures use real published data unless the caption says otherwise. Disputed numbers are shown as disputed.</footer>
+
+<script src="../../assets/js/lab.js"></script>
+<script src="js/yu.js"></script>
+<script src="js/figs.js"></script>
+<script>Lab.rail();</script>
+</body>
+</html>
