@@ -1,6 +1,6 @@
-# LearnAnything
+# deklund.com
 
-A library of long-form, interactive learning modules. Each module teaches one subject in encyclopedic depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser.
+David Eklund's personal website. Its core is a knowledge base of long-form, interactive notes on subjects he is interested in, written as numbered volumes. Each volume covers one subject in depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser. The homepage (`index.html`) groups the volumes by category and lists the topics queued in `TODO.md`.
 
 ## Modules
 
