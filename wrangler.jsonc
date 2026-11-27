@@ -1,0 +1,12 @@
+// Cloudflare Workers static-assets deployment for deklund.com.
+// Build command: bash tools/build_site.sh   Deploy command: npx wrangler deploy
+// "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "name": "deklundcom",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve the nearest 404.html for missing URLs instead of the home page.
+    "not_found_handling": "404-page"
+  }
+}

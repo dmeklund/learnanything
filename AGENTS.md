@@ -6,7 +6,7 @@ Guidance for coding agents working in this repository. Read README.md first for 
 
 David Eklund's personal website, deklund.com, with three sections: a personal knowledge base of encyclopedic, interactive notes (modules, numbered as volumes) on topics he is interested in (`knowledge/`), Models for detailed 3D models of equipment (`models/`), and About (`about/`). The home page is `index.html`. Top-level pages share a masthead with a `.sitenav`; set `aria-current="page"` on the current section. Homepage copy is in his first-person voice; don't invent biographical details or links. Each module is one long page with chapters, written-out math, and hand-built interactive figures. Quality bar: accurate, primary-sourced content and figures that teach a real mechanism. Do not add filler or decorative interactives.
 
-The site deploys to Cloudflare Pages from `dist/`, built by `tools/build_site.sh`, which copies an explicit list of public files. A new top-level page or folder must be added to that list or it will not be published. Keep notes and agent files out of the list.
+The site deploys to Cloudflare (Workers static assets, configured in `wrangler.jsonc`) from `dist/`, built by `tools/build_site.sh`, which copies an explicit list of public files. A new top-level page or folder must be added to that list or it will not be published. Keep notes and agent files out of the list.
 
 ## Hard constraints
 

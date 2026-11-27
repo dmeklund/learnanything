@@ -36,24 +36,24 @@ You need an internet connection for two things: Google Fonts, and MathJax (loade
 
 ## Deploying
 
-The site is hosted on Cloudflare Pages at deklund.com, deployed from this GitHub repository. `tools/build_site.sh` copies only the public files (`index.html`, `404.html`, `knowledge/`, `models/`, `about/`, `modules/`, `assets/`) into `dist/`, so this README, `AGENTS.md`, `TODO.md` and `tools/` are never published. When you add a new top-level page or folder, add it to the `SITE` list in that script.
+The site is hosted on Cloudflare (Workers with static assets) at deklund.com, deployed from this GitHub repository. `tools/build_site.sh` copies only the public files (`index.html`, `404.html`, `knowledge/`, `models/`, `about/`, `modules/`, `assets/`) into `dist/`, so this README, `AGENTS.md`, `TODO.md` and `tools/` are never published. When you add a new top-level page or folder, add it to the `SITE` list in that script. `wrangler.jsonc` tells Cloudflare to serve `dist/`; its `name` must match the Worker's name in the dashboard.
 
-Cloudflare Pages project settings:
+Cloudflare build settings (Workers & Pages → the Worker → Settings → Build):
 
-- Framework preset: None
 - Build command: `bash tools/build_site.sh`
-- Build output directory: `dist`
+- Deploy command: `npx wrangler deploy`
 - Production branch: `main`
 
-Every push to `main` redeploys the site, and pushes to other branches get preview URLs. The custom domain is attached under the project's Custom domains tab. To check a build locally, run `bash tools/build_site.sh` and serve `dist/` with `python3 -m http.server 8000 -d dist`.
+Every push to `main` redeploys the site. The custom domain is attached under the Worker's Settings → Domains & Routes. To check a build locally, run `bash tools/build_site.sh` and serve `dist/` with `python3 -m http.server 8000 -d dist`.
 
-`404.html` is the page Cloudflare serves for missing URLs. Without it, Pages would treat the site as a single-page app and answer every unknown path with the home page. It uses root-absolute paths (`/assets/...`), so it only renders correctly when served from the site root.
+`404.html` is the page Cloudflare serves for missing URLs (`not_found_handling` in `wrangler.jsonc`). It uses root-absolute paths (`/assets/...`), so it only renders correctly when served from the site root.
 
 ## Project layout
 
 ```
 index.html                  Home: introduction and links to the three sections
 404.html                    Not-found page served by the host for missing URLs
+wrangler.jsonc              Cloudflare config: serve dist/ as static assets
 knowledge/index.html        Knowledge base: the shelf of volumes by category, and the Next up queue
 models/index.html           Models: 3D models of equipment (none published yet)
 about/index.html            About: bio (to be supplied) and how the site is built
@@ -190,7 +190,7 @@ modules/
       muon.js               A simulated g-2 run fitted for the precession frequency, and the 1979-2025 record
 tools/
   build_artifact.py         Flattens one module into a folder that can be published as a claude.ai Artifact
-  build_site.sh             Copies the public site into dist/ for Cloudflare Pages
+  build_site.sh             Copies the public site into dist/ for Cloudflare
 ```
 
 ## Publishing a module as an Artifact

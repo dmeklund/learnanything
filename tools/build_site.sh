@@ -3,7 +3,8 @@
 # README, AGENTS, TODO, tools/ and editor files stay out. Add new top-level pages or
 # folders to SITE when you create them.
 #
-# Cloudflare Pages: build command `bash tools/build_site.sh`, output directory `dist`.
+# Cloudflare: build command `bash tools/build_site.sh`, deploy command `npx wrangler deploy`
+# (wrangler.jsonc points the deploy at dist/).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
