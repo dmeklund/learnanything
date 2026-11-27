@@ -344,3 +344,20 @@ figure.bench { margin: 0; }
 .stack { display: grid; gap: 12px; align-content: start; }
 .prompt-line { font: 400 var(--t-lg)/1.4 var(--f-mono); }
 .prompt-line span { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+/* ---------- Site sections (home, knowledge base, models, about) ---------- */
+.sitenav { display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: flex-end; font: 500 var(--t-xs)/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.sitenav a { color: var(--ink-3); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent; }
+.sitenav a:hover { color: var(--ink); }
+.sitenav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.masthead a.where { text-decoration: none; }
+.masthead a.where:hover { color: var(--accent); }
+.sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 32px; border-top: 2px solid var(--ink); }
+.section-card { display: grid; align-content: start; gap: 8px; padding: 24px 0; border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
+.section-card h2 { font: 500 var(--t-xl)/1.05 var(--f-display); }
+.section-card p { font-size: var(--t-sm); color: var(--ink-2); max-width: 44ch; }
+a.section-card:hover h2 { color: var(--accent); }
+.empty-shelf { border-top: 2px solid var(--ink); padding-top: 20px; display: grid; gap: 8px; max-width: var(--measure); color: var(--ink-2); }
+.about { max-width: var(--measure); display: grid; gap: 14px; color: var(--ink-2); }
+.about h2 { font: 500 var(--t-lg)/1.2 var(--f-display); color: var(--ink); margin-top: 18px; }
+.about a { color: var(--accent); }

@@ -1,6 +1,6 @@
 # deklund.com
 
-David Eklund's personal website. Its core is a knowledge base of long-form, interactive notes on subjects he is interested in, written as numbered volumes. Each volume covers one subject in depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser. The homepage (`index.html`) groups the volumes by category and lists the topics queued in `TODO.md`.
+David Eklund's personal website. It has three sections: a knowledge base of long-form, interactive notes on subjects he is interested in, written as numbered volumes (`knowledge/`); Models, for detailed 3D models of interesting pieces of equipment (`models/`, empty so far); and About (`about/`). The home page (`index.html`) introduces the site and links to each section. Each volume covers one subject in depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser. The knowledge base page groups the volumes by category and lists the topics queued in `TODO.md`.
 
 ## Modules
 
@@ -34,10 +34,29 @@ python3 -m http.server 8000
 
 You need an internet connection for two things: Google Fonts, and MathJax (loaded from jsDelivr) to render the equations. Every interactive figure is self-contained and runs offline.
 
+## Deploying
+
+The site is hosted on Cloudflare Pages at deklund.com, deployed from this GitHub repository. `tools/build_site.sh` copies only the public files (`index.html`, `404.html`, `knowledge/`, `models/`, `about/`, `modules/`, `assets/`) into `dist/`, so this README, `AGENTS.md`, `TODO.md` and `tools/` are never published. When you add a new top-level page or folder, add it to the `SITE` list in that script.
+
+Cloudflare Pages project settings:
+
+- Framework preset: None
+- Build command: `bash tools/build_site.sh`
+- Build output directory: `dist`
+- Production branch: `main`
+
+Every push to `main` redeploys the site, and pushes to other branches get preview URLs. The custom domain is attached under the project's Custom domains tab. To check a build locally, run `bash tools/build_site.sh` and serve `dist/` with `python3 -m http.server 8000 -d dist`.
+
+`404.html` is the page Cloudflare serves for missing URLs. Without it, Pages would treat the site as a single-page app and answer every unknown path with the home page. It uses root-absolute paths (`/assets/...`), so it only renders correctly when served from the site root.
+
 ## Project layout
 
 ```
-index.html                  Library home: the shelf of volumes
+index.html                  Home: introduction and links to the three sections
+404.html                    Not-found page served by the host for missing URLs
+knowledge/index.html        Knowledge base: the shelf of volumes by category, and the Next up queue
+models/index.html           Models: 3D models of equipment (none published yet)
+about/index.html            About: bio (to be supplied) and how the site is built
 assets/
   css/site.css              Shared design system (tokens, layout, figure components)
   js/lab.js                 Shared figure toolkit (canvas, theme colors, sliders, charts, chapter rail)
@@ -171,6 +190,7 @@ modules/
       muon.js               A simulated g-2 run fitted for the precession frequency, and the 1979-2025 record
 tools/
   build_artifact.py         Flattens one module into a folder that can be published as a claude.ai Artifact
+  build_site.sh             Copies the public site into dist/ for Cloudflare Pages
 ```
 
 ## Publishing a module as an Artifact
@@ -181,7 +201,7 @@ The Artifact host wraps the page in its own `<html>/<head>/<body>` and only serv
 python3 tools/build_artifact.py ai-evolution /path/to/out
 ```
 
-It strips the document wrapper, rewrites `../../assets/` paths to `assets/`, and copies the shared assets and the module's scripts alongside. Publish `out/index.html` with the other files attached as supporting files.
+It strips the document wrapper, rewrites `../../assets/` paths to `assets/`, points the masthead's home and knowledge-base links at the page title, and copies the shared assets and the module's scripts alongside. Publish `out/index.html` with the other files attached as supporting files.
 
 Published Artifacts:
 

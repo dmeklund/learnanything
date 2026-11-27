@@ -4,7 +4,9 @@ Guidance for coding agents working in this repository. Read README.md first for 
 
 ## What this project is
 
-David Eklund's personal website, deklund.com. Its core is a personal knowledge base: encyclopedic, interactive notes (modules, numbered as volumes) on topics he is interested in. Homepage copy is in his first-person voice; don't invent biographical details or links. Each module is one long page with chapters, written-out math, and hand-built interactive figures. Quality bar: accurate, primary-sourced content and figures that teach a real mechanism. Do not add filler or decorative interactives.
+David Eklund's personal website, deklund.com, with three sections: a personal knowledge base of encyclopedic, interactive notes (modules, numbered as volumes) on topics he is interested in (`knowledge/`), Models for detailed 3D models of equipment (`models/`), and About (`about/`). The home page is `index.html`. Top-level pages share a masthead with a `.sitenav`; set `aria-current="page"` on the current section. Homepage copy is in his first-person voice; don't invent biographical details or links. Each module is one long page with chapters, written-out math, and hand-built interactive figures. Quality bar: accurate, primary-sourced content and figures that teach a real mechanism. Do not add filler or decorative interactives.
+
+The site deploys to Cloudflare Pages from `dist/`, built by `tools/build_site.sh`, which copies an explicit list of public files. A new top-level page or folder must be added to that list or it will not be published. Keep notes and agent files out of the list.
 
 ## Hard constraints
 
@@ -15,11 +17,11 @@ David Eklund's personal website, deklund.com. Its core is a personal knowledge b
 
 ## Adding a module
 
-1. Create `modules/<slug>/index.html` by copying the structure of `modules/ai-evolution/index.html`: masthead, `.module` grid with an empty `<nav class="rail"><ol></ol></nav>`, `<main class="content">`, a `.hero`, then `<section class="chapter">` elements.
+1. Create `modules/<slug>/index.html` by copying the structure of `modules/ai-evolution/index.html`: masthead (brand links to `../../index.html`, and the `a.where` volume label links to `../../knowledge/index.html`), `.module` grid with an empty `<nav class="rail"><ol></ol></nav>`, `<main class="content">`, a `.hero`, then `<section class="chapter">` elements.
 2. Give each chapter an `id`, a `data-year` (or a short label such as `Pro` or `Ref`), and a `data-short` title. `Lab.rail()` builds the sidebar navigation from these attributes, so don't hand-write rail links.
 3. Put figure scripts in `modules/<slug>/js/`, grouped by chapter range. Load `../../assets/js/lab.js` first, then your scripts, then call `Lab.rail()` at the end of the page.
-4. Add a `.volume` link to the right category section (Math, Physics, Biology, Medtech, History, or Policy; add a new category when none fits) of the root `index.html`, numbered with the next Roman numeral, with a short subject line in `.sub`.
-5. Update the module table in README.md, mark the topic `[x]` in TODO.md, and remove it from the "Next up" list at the bottom of `index.html` (that list mirrors the unchecked TODO items).
+4. Add a `.volume` link to the right category section (Math, Physics, Biology, Medtech, History, or Policy; add a new category when none fits) of `knowledge/index.html` (links are `../modules/<slug>/index.html`), numbered with the next Roman numeral, with a short subject line in `.sub`.
+5. Update the module table in README.md, mark the topic `[x]` in TODO.md, and remove it from the "Next up" list at the bottom of `knowledge/index.html` (that list mirrors the unchecked TODO items). Update the volume count and "Most recent" line on the home page card, and the count on the About page.
 
 ## Writing a figure
 
