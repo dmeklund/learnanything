@@ -64,6 +64,11 @@ body { background: var(--paper); font-size: 1.05rem; }
 .ctl label.chk { justify-content: flex-start; gap: 10px; align-items: center; }
 .hero-map .hs-cap { font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); min-height: 3em; margin: 8px 0 0; }
 .hero-map .hs-cap b { color: var(--ink); font-weight: 500; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font: 400 var(--t-xs)/1.4 var(--f-mono); color: var(--ink-2); }
+.map-key .mk { display: inline-flex; align-items: center; gap: 6px; }
+.map-key i { width: 12px; height: 12px; border: 1px solid var(--ink-3); display: inline-block; }
+.map-credit { margin-top: 6px; font: 400 var(--t-xs)/1.4 var(--f-mono); color: var(--ink-3); }
+.pt-cap { margin-top: 8px; font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); }
 .pr-votes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
 .pr-seat { display: flex; gap: 8px; align-items: center; font: 400 var(--t-xs)/1.3 var(--f-mono); color: var(--ink-2); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; cursor: pointer; }
 .pr-seat b { color: var(--ink); font-weight: 500; display: block; }
@@ -99,14 +104,16 @@ body { background: var(--paper); font-size: 1.05rem; }
         <p class="dek">For most of the twentieth century one state held the South Slavs of the Balkans. It was founded twice, partitioned once, and came apart in a series of wars that killed well over 100,000 people. This volume follows the idea, the two states built on it, and the disputes over how to count and explain what happened.</p>
         <div class="meta">
           <span class="label">16 chapters</span>
-          <span class="label">9 interactive figures</span>
+          <span class="label">10 interactive figures</span>
           <span class="label">1830 → today</span>
         </div>
       </div>
       <figure class="hero-map" id="hero-states" style="margin:0">
-        <div class="chart-wrap"><svg role="img" aria-label="Schematic tile map of the eight federal units of Yugoslavia, each labelled with the state that held it at the chosen date"></svg></div>
-        <div class="controls" style="margin-top:10px"><div class="ctl"><label for="hs-step">Date <output></output></label><input type="range" id="hs-step" min="0" max="10" step="1" value="3"></div></div>
+        <div class="chart-wrap"><svg id="map-hero" role="img" aria-label="Map of the lands that became Yugoslavia, shaded by the state that held each part at the chosen date"></svg></div>
+        <div class="controls" style="margin-top:10px"><div class="ctl"><label for="hs-step">Date <output></output></label><input type="range" id="hs-step" min="0" max="13" step="1" value="6"></div></div>
         <p class="hs-cap"></p>
+        <div class="map-key" aria-label="Map key"></div>
+        <p class="map-credit">Boundaries: OpenHistoricalMap contributors. Hover a region for its name and dates.</p>
       </figure>
     </section>
 
@@ -146,6 +153,16 @@ body { background: var(--paper); font-size: 1.05rem; }
       <div class="prose">
         <p class="lede">On 25 March 1941 Yugoslavia signed the Tripartite Pact. Two days later officers overthrew the regency. Germany bombed Belgrade on 6 April and the army capitulated within two weeks.</p>
         <p>The Axis divided the country. Germany and Italy partitioned Slovenia, with Hungary taking a smaller share. Hungary took the Bačka, Bulgaria most of Macedonia, Italy much of Dalmatia, and an Italian-controlled Albania took most of Kosovo. Germany ruled Serbia through occupation. The Independent State of Croatia (NDH), proclaimed on 10 April under Ante Pavelić's Ustaše, included all of Bosnia.</p>
+      </div>
+      <figure class="bench" id="fig-partition">
+        <div class="bench-head"><span class="fig">Fig. 3.1</span><span class="label">Interactive</span><h4>The partition of Yugoslavia</h4></div>
+        <div class="controls"><div class="ctl"><label for="pt-when">Date</label><select id="pt-when"><option value="1941">1942, after the annexations of 1941</option><option value="1944">January 1944, after Italy's surrender</option></select></div></div>
+        <div class="stage one"><div class="chart-wrap"><svg id="map-partition" role="img" aria-label="Map of Axis-occupied Yugoslavia, shaded by the state or occupation authority holding each part"></svg></div></div>
+        <p class="pt-cap"></p>
+        <div class="map-key" aria-label="Map key"></div>
+        <figcaption class="caption">Real boundaries from OpenHistoricalMap, simplified to about 1 km. The NDH was itself split between German and Italian military zones, which this map does not show. Occupation lines moved as Partisan-held territory grew, so these are the boundaries the occupiers claimed, not the ground they controlled. In 1944 Montenegro is shaded from the old Italian governorate, because the source has no separate polygon for the German occupation zone, and the Bay of Kotor is hatched because the source has no 1944 holder for it. Hover a region for its name and dates.</figcaption>
+      </figure>
+      <div class="prose">
         <p>The NDH set out to destroy its Serb, Jewish and Roma populations through mass killing, expulsion and forced conversion. Its largest camp complex was at Jasenovac. Serb Chetnik forces under Draža Mihailović, loyal to the king in exile, fought an intermittent resistance, and some commanders collaborated with Italy and Germany. Chetnik units massacred Muslims and Croats in eastern Bosnia and the Sandžak.</p>
         <p>Josip Broz Tito's Communist-led Partisans recruited across national lines under the slogan "brotherhood and unity". Tomasevich and others describe the conflict as several wars at once: against occupation, among national movements, and for the revolution that would decide the postwar order. The Partisan assemblies at Bihać in November 1942 and Jajce in November 1943 laid out a federal state. Britain moved its support from Mihailović to Tito in 1943, Belgrade fell to Partisan and Soviet forces in October 1944, and the Partisans won the country.</p>
         <p>The war's last act was retribution. In May 1945 British forces near Bleiburg in Austria turned back columns of NDH soldiers and civilians, and Partisans killed very many of them, along with Slovene and other anti-Communist forces. Death tolls for these reprisals remain disputed. The monarchy was abolished on 29 November 1945.</p>
@@ -386,6 +403,7 @@ body { background: var(--paper); font-size: 1.05rem; }
         <li>International Criminal Tribunal for the former Yugoslavia, "Key figures of the cases" (2023); <em>Prosecutor v. Krstić</em>, Trial (2001) and Appeals (2004) judgments.</li>
         <li>Humanitarian Law Center, <em>The Kosovo Memory Book</em>; Human Rights Watch (2000), <em>Civilian Deaths in the NATO Air Campaign</em>.</li>
         <li>General Framework Agreement for Peace in Bosnia and Herzegovina (1995); UN Security Council Resolution 1244 (1999).</li>
+        <li>OpenHistoricalMap contributors, dated administrative boundary relations for the region, 1913–2008 (CC0), retrieved November 2026 through the OpenHistoricalMap Overpass API; coastline from Natural Earth 1:10m land (public domain). Used for the opening map and Fig. 3.1.</li>
       </ol>
     </section>
   </main>
@@ -395,6 +413,8 @@ body { background: var(--paper); font-size: 1.05rem; }
 
 <script src="../../assets/js/lab.js"></script>
 <script src="js/yu.js"></script>
+<script src="js/maps-data.js"></script>
+<script src="js/maps.js"></script>
 <script src="js/figs.js"></script>
 <script>Lab.rail();</script>
 </body>

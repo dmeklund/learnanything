@@ -1,46 +1,6 @@
-/* Volume XVI figures. Hero: sovereignty over the eight federal units. Figs 4.1-4.3: war-loss accounting.
+/* Volume XVI figures (the maps are in maps.js). Figs 4.1-4.3: war-loss accounting.
    Fig 7.1: regional income. Fig 8.1: the collective presidency. Fig 9.1: the 1980s economy.
    Fig 11.1: who a republic border leaves outside. Figs 13.1, 15.1: counting the 1990s. */
-
-/* ---------------------------------------------------------------- Hero */
-(function () {
-  const root = Lab.$('#hero-states');
-  if (!root) return;
-  const svg = Lab.$('svg', root), input = Lab.$('#hs-step', root), cap = Lab.$('.hs-cap', root);
-  const TILES = { Slovenia: [0, 0, 1, 1], Croatia: [1, 0, 2, 1], Vojvodina: [3, 0, 1, 1], Bosnia: [1, 1, 2, 1], Serbia: [3, 1, 1, 1], Montenegro: [2, 2, 1, 1], Kosovo: [3, 2, 1, 1], Macedonia: [3, 3, 1, 1] };
-  const all = (s) => Object.fromEntries(YU.UNITS.map((u) => [u, s]));
-  const Y = 'Yugoslavia', FRY = 'FR Yugoslavia', SM = 'Serbia & Mont.';
-  const STOPS = [
-    ['1918', 'Kingdom of Serbs, Croats and Slovenes, proclaimed 1 December 1918.', all('Kingdom SCS')],
-    ['1929', 'Renamed Kingdom of Yugoslavia in October 1929, under royal dictatorship.', all('Kingdom of Y.')],
-    ['1941', 'Axis partition, April 1941. Tiles simplify: Italy also took much of Dalmatia, and the zones shifted during the war.', { Slovenia: 'Annexed', Croatia: 'NDH', Bosnia: 'NDH', Vojvodina: 'Hungary, Germans', Serbia: 'German occ.', Montenegro: 'Italian occ.', Kosovo: 'Italian Albania', Macedonia: 'Bulgaria' }],
-    ['1945', 'One state again: a federation of six republics, with Vojvodina and Kosovo as autonomous units inside Serbia.', all(Y)],
-    ['6/1991', 'Slovenia and Croatia declare independence on 25 June 1991.', { ...all(Y), Slovenia: 'Slovenia', Croatia: 'Croatia' }],
-    ['9/1991', 'Macedonia declares independence on 25 September 1991.', { ...all(Y), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia' }],
-    ['3/1992', 'Bosnia and Herzegovina declares independence on 3 March 1992.', { ...all(Y), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia', Bosnia: 'Bosnia' }],
-    ['4/1992', 'Serbia and Montenegro form the Federal Republic of Yugoslavia on 27 April 1992.', { ...all(FRY), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia', Bosnia: 'Bosnia' }],
-    ['2003', 'The name Yugoslavia is retired in February 2003 for the State Union of Serbia and Montenegro.', { ...all(SM), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia', Bosnia: 'Bosnia' }],
-    ['2006', 'Montenegro leaves the union in June 2006 after a referendum.', { ...all('Serbia'), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia', Bosnia: 'Bosnia', Montenegro: 'Montenegro' }],
-    ['2008', 'Kosovo declares independence on 17 February 2008. Serbia and many UN members do not recognize it.', { ...all('Serbia'), Slovenia: 'Slovenia', Croatia: 'Croatia', Macedonia: 'Macedonia', Bosnia: 'Bosnia', Montenegro: 'Montenegro', Kosovo: 'Kosovo*' }],
-  ];
-  let idx = 3;
-  function draw() {
-    const W = YU.frame(svg, 320), g = 4, cw = (W - g * 3) / 4, ch = 74;
-    const stop = STOPS[idx], states = [...new Set(YU.UNITS.map((u) => stop[2][u]))];
-    const tokens = ['--s1', '--s2', '--s3'];
-    YU.UNITS.forEach((u) => {
-      const [c, r, sw] = TILES[u], x = c * (cw + g), y = r * (ch + g), w = sw * cw + (sw - 1) * g;
-      const k = states.indexOf(stop[2][u]);
-      const col = Lab.rgb(tokens[k % 3]), a = [0.30, 0.55, 0.18][Math.floor(k / 3) % 3];
-      Lab.svg('rect', { x, y, width: w, height: ch, rx: 2, fill: Lab.rgbStr(col, a), stroke: Lab.css('--rule') }, svg);
-      YU.text(svg, x + 8, y + 19, u, { size: W < 460 ? 10 : 12, fill: Lab.css('--ink'), weight: 500 });
-      YU.text(svg, x + 8, y + 40, stop[2][u], { size: W < 460 ? 9 : 11, fill: Lab.css('--ink-2') });
-    });
-    cap.innerHTML = `<b>${stop[0]}</b> · ${states.length} ${states.length === 1 ? 'state' : 'authorities'}. ${stop[1]}`;
-  }
-  Lab.slider(input, (v) => STOPS[v][0], (v) => { idx = v; draw(); });
-  Lab.onTheme(draw); Lab.onResize(svg.parentElement, draw);
-})();
 
 /* ---------------------------------------------------------------- Fig 4.1 deficit arithmetic */
 (function () {
