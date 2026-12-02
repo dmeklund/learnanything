@@ -36,7 +36,7 @@ You need an internet connection for two things: Google Fonts, and MathJax (loade
 
 ## Deploying
 
-The site is hosted on Cloudflare (Workers with static assets) at deklund.com, deployed from this GitHub repository. `tools/build_site.sh` copies only the public files (`index.html`, `404.html`, `knowledge/`, `models/`, `about/`, `modules/`, `assets/`) into `dist/`, so this README, `AGENTS.md`, `TODO.md` and `tools/` are never published. When you add a new top-level page or folder, add it to the `SITE` list in that script. `wrangler.jsonc` tells Cloudflare to serve `dist/`; its `name` must match the Worker's name in the dashboard.
+The site is hosted on Cloudflare (Workers with static assets) at deklund.com, deployed from this GitHub repository. `tools/build_site.sh` copies only the public files (`index.html`, `404.html`, `knowledge/`, `models/`, `about/`, `modules/`, `assets/`) into `dist/`, so this README, `AGENTS.md`, `TODO.md` and `tools/` are never published. When you add a new top-level page or folder, add it to the `SITE` list in that script. Volumes marked `class="volume draft"` in `knowledge/index.html` are drafts: they work locally, but the build leaves their module folder out of `dist/` and removes the link, so production shows only the listing and its "not yet available" note. `wrangler.jsonc` tells Cloudflare to serve `dist/`; its `name` must match the Worker's name in the dashboard.
 
 Cloudflare build settings (Workers & Pages → the Worker → Settings → Build):
 

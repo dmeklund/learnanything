@@ -19,6 +19,10 @@
 .category-head p { margin-top: 10px; font-size: var(--t-sm); color: var(--ink-2); max-width: 30ch; }
 .category .volume { grid-template-columns: 64px minmax(0, 1fr); }
 .category .volume .sub { display: block; margin-top: 4px; font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+/* Drafts: tools/build_site.sh drops the module and the href in production builds */
+.volume .draft-note { display: inline-block; margin-top: 8px; padding: 2px 8px; border: 1px solid var(--signal); border-radius: var(--radius); background: var(--signal-wash); font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.volume.draft:not([href]) { cursor: default; }
+.volume.draft:not([href]) h2, .volume.draft:not([href]) .no { color: var(--ink-3); }
 .queue { list-style: none; margin: 0; padding: 0; display: grid; }
 .queue li { padding: 12px 0; border-top: 1px dotted var(--rule); font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); }
 .queue li:last-child { border-bottom: 1px dotted var(--rule); }
@@ -78,11 +82,12 @@
             <p>Coulomb and Gauss, currents and Helmholtz coils, Faraday's induction, Maxwell's equations and light, Hertz and phased antenna arrays, the Lorentz force and the electron, and why accelerating charges radiate, with fields computed live. 8 chapters, 7 interactive figures.</p>
           </div>
         </a>
-        <a class="volume" href="../modules/qed/index.html">
+        <a class="volume draft" href="../modules/qed/index.html">
           <span class="no">XIV</span>
           <div>
             <h2>Loops</h2>
             <span class="sub">Quantum field theory and QED</span>
+            <span class="draft-note">Being drafted · not yet available</span>
             <p>Zero-point modes and the Casimir force, Dirac's electron and g = 2, Klein–Nishina scattering, the Lamb shift and Bethe's renormalized calculation, amplitudes added as arrows, the running coupling and vacuum polarization, the five-loop electron anomaly against a trapped electron, and the muon anomaly that closed in 2025. 9 chapters, 10 interactive figures.</p>
           </div>
         </a>
