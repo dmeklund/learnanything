@@ -203,6 +203,21 @@ mjx-container[display="true"] { margin: .4em 0 !important; }
 .defn dt { font: 500 var(--t-xs)/1.7 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--signal); }
 .defn dd { margin: 0; color: var(--ink-2); }
 
+/* Passage written entirely in the author's own words (no AI drafting or editing) */
+.own-words {
+  max-width: var(--measure); margin: 0; padding: 14px 18px 16px;
+  background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--ink);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  display: grid; gap: .8em; color: var(--ink);
+}
+.own-words::before {
+  content: "In my own words"; justify-self: start;
+  font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3);
+}
+.own-words[data-label]::before { content: attr(data-label); }
+.own-words p { margin: 0; }
+.own-words .sig { justify-self: end; font: 400 italic var(--t-md)/1.3 var(--f-display); color: var(--ink-2); }
+
 /* Mini timeline inside a chapter */
 .events { list-style: none; padding: 0; margin: 0; max-width: var(--measure); display: grid; gap: 0; }
 .events li { display: grid; grid-template-columns: 84px 1fr; gap: 16px; padding: 10px 0; border-top: 1px dotted var(--rule); font-size: var(--t-sm); }

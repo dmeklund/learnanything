@@ -72,6 +72,19 @@ Rules:
 
 All tokens live at the top of `assets/css/site.css`: light palette on `:root`, with dark overrides in both `@media (prefers-color-scheme: dark)` (guarded by `:not([data-theme="light"])`) and `[data-theme="dark"]`. Style components through tokens only, and define any new token in all three places. A module may give itself its own identity by overriding tokens (colors, `--f-display`, `--f-body`, `--rail`) in a `<style>` block on its page, after the `site.css` link; follow the same three-block light/dark pattern and validate any new chart palette. See `modules/lihtc/index.html`. A dark-first module (light as the alternate) must also restate its dark tokens inside `@media (prefers-color-scheme: dark) :root:not([data-theme="light"])` and `:root[data-theme="dark"]`, because site.css's own dark blocks outrank a bare `:root`; see `modules/hcs-imaging/index.html`. Reuse the existing components (`.bench`, `.ctl`, `.readouts`, `.chip`, `.defn`, `.events`, `.glossary`, `.sources`) before writing new CSS. Keep running prose inside `.prose` (66ch measure).
 
+### Own-words passages
+
+`.own-words` marks a passage that David wrote entirely himself, with no AI drafting or editing. Agents must never write, rewrite, or copyedit text inside an `.own-words` block, and must never wrap their own text in one; only add the markup around text David supplies verbatim and says is his. It sits in the `.prose` flow like a paragraph:
+
+```html
+<div class="own-words">
+  <p>Text in David's own words.</p>
+  <p class="sig">DE</p>          <!-- optional signature -->
+</div>
+```
+
+The label defaults to "In my own words"; override it with `data-label="…"`.
+
 ## Writing style
 
 - Plain, direct sentences in active voice. Avoid em-dash asides, "not X, but Y" constructions, and stock phrases.
