@@ -27,7 +27,7 @@ David Eklund's personal website. It has three sections: a knowledge base of long
 
 | No. | Title | Folder | Contents |
 |---|---|---|---|
-| 1 | Beamline | `models/linac/` | A medical linear accelerator as a full-screen WebGL app: gantry, collimator and couch rotation, jaws and MLC shapes, X-ray and electron modes, ghosted covers. An eight-step tour along the beam flies the camera to each part and opens a card with a live widget: pillbox cavity and transit-time factor, electron capture and bunching, 270° achromatic bending magnet, bremsstrahlung lobe, flattening-filter design, dual monitor chambers, MLC conformity, and the Winston–Lutz test. Sources in a dialog. |
+| 1 | Beamline | `models/linac/` | A medical linear accelerator as a full-screen WebGL app: gantry, collimator and couch rotation, jaws and MLC shapes, X-ray and electron modes, and rounded covers that can be closed, cut away to show the internals, ghosted, or removed. An eight-step tour along the beam flies the camera to each part and opens a card with a live widget: pillbox cavity and transit-time factor, electron capture and bunching, 270° achromatic bending magnet, bremsstrahlung lobe, flattening-filter design, dual monitor chambers, MLC conformity, and the Winston–Lutz test. Sources in a dialog. |
 
 ## Viewing locally
 
@@ -66,13 +66,13 @@ about/index.html            About: bio (to be supplied) and how the site is buil
 assets/
   css/site.css              Shared design system (tokens, layout, figure components)
   js/lab.js                 Shared figure toolkit (canvas, theme colors, sliders, charts, chapter rail)
-  js/view3d.js              Small WebGL renderer for the Models section (mesh primitives, scene graph, orbit camera, theme colors)
+  js/view3d.js              Small WebGL renderer for the Models section (mesh primitives incl. rounded extrusions, scene graph, orbit camera, section cutaways, theme colors)
 models/
   linac/
     index.html              Model 1 app: full-screen stage, step rail, step cards, machine panel, sources dialog; --m-* material tokens
     js/
       plot.js               Shared: canvas axes and labels, electron kinematics
-      model.js              The 3D linac: geometry, step hotspots and camera tour, gantry/collimator/couch, jaws, MLC, beam, electron mode
+      model.js              The 3D linac: double-skinned covers with cutaway, internals, step hotspots and camera tour, gantry/collimator/couch, jaws, MLC, beam, electron mode
       rf.js                 Steps 1-2: pillbox cavity and transit-time factor, electron capture and bunching
       transport.js          Steps 3-5: dispersion through bending magnets, bremsstrahlung lobe, flattening filter design
       monitor.js            Step 6: split-plate drift and servo, dual-channel MU counting

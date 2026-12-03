@@ -49,6 +49,7 @@
   /* ---------------- Mesh builders ----------------
      A mesh is { p: number[] (xyz per vertex), n: number[] (normal per vertex), lines?: bool }.
      Triangles are non-indexed; flat faces get face normals, curved surfaces smooth normals. */
+  const H90 = Math.PI / 2;
   function Mesh() { return { p: [], n: [] }; }
   function tri(m, a, b, c, na, nb, nc) {
     m.p.push(...a, ...b, ...c);
@@ -138,6 +139,33 @@
       }
       return m;
     },
+    // Convex rectangle with rounded corners, counter-clockwise. r = [bottom-left, bottom-right, top-right, top-left].
+    roundPoly(x0, y0, x1, y1, r, seg = 8) {
+      const pts = [], c = [[x0 + r[0], y0 + r[0], Math.PI, r[0]], [x1 - r[1], y0 + r[1], 1.5 * Math.PI, r[1]], [x1 - r[2], y1 - r[2], 0, r[2]], [x0 + r[3], y1 - r[3], 0.5 * Math.PI, r[3]]];
+      c.forEach(([cx, cy, a0, rr]) => {
+        if (rr <= 0) { pts.push([cx, cy]); return; }
+        for (let k = 0; k <= seg; k++) { const a = a0 + (k / seg) * H90; pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); }
+      });
+      return pts;
+    },
+    // Extrude a convex counter-clockwise polygon from z0 to z1. Sides get smooth normals across gentle
+    // corners and sharp ones across right angles; caps are optional.
+    extrude(poly, z0, z1, caps = true) {
+      const m = Mesh(), n = poly.length, en = [];
+      for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; en.push([dy / l, -dx / l]); }
+      const vn = (e, f) => { const d = e[0] * f[0] + e[1] * f[1]; if (d < 0.6) return [e[0], e[1], 0]; const x = e[0] + f[0], y = e[1] + f[1], l = Math.hypot(x, y); return [x / l, y / l, 0]; };
+      for (let i = 0; i < n; i++) {
+        const a = poly[i], b = poly[(i + 1) % n];
+        if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) continue;
+        const na = vn(en[i], en[(i - 1 + n) % n]), nb = vn(en[i], en[(i + 1) % n]);
+        quad(m, [a[0], a[1], z0], [b[0], b[1], z0], [b[0], b[1], z1], [a[0], a[1], z1], na, nb, nb, na);
+      }
+      if (caps) for (let i = 1; i < n - 1; i++) {
+        tri(m, [...poly[0], z1], [...poly[i], z1], [...poly[i + 1], z1], [0, 0, 1], [0, 0, 1], [0, 0, 1]);
+        tri(m, [...poly[0], z0], [...poly[i + 1], z0], [...poly[i], z0], [0, 0, -1], [0, 0, -1], [0, 0, -1]);
+      }
+      return m;
+    },
     // Line segments (unlit): pairs of points.
     lines(pairs) { const m = Mesh(); m.lines = true; pairs.forEach(([a, b]) => { m.p.push(...a, ...b); m.n.push(0, 1, 0, 0, 1, 0); }); return m; },
     // Bake a matrix into a mesh (returns a new mesh).
@@ -159,8 +187,13 @@ uniform mat4 uVP, uM; varying vec3 vN; varying vec3 vW;
 void main(){ vec4 w = uM*vec4(aP,1.0); vW = w.xyz; vN = mat3(uM)*aN; gl_Position = uVP*w; }`;
   const FS = `precision mediump float;
 varying vec3 vN; varying vec3 vW;
-uniform vec3 uC, uEye, uBg; uniform float uA, uLit, uGlow;
+uniform vec3 uC, uEye, uBg, uCut; uniform float uA, uLit, uGlow, uClip, uBand; uniform vec4 uPlane;
 void main(){
+  if (uClip > 0.5) {
+    float sd = dot(vW, uPlane.xyz) - uPlane.w;
+    if (sd > 0.0) discard;
+    if (sd > -uBand) { gl_FragColor = vec4(uCut, 1.0); return; }
+  }
   if (uLit < 0.5) { gl_FragColor = vec4(uC, uA); return; }
   vec3 n = normalize(vN); vec3 v = normalize(uEye - vW);
   if (dot(n, v) < 0.0) n = -n;
@@ -181,7 +214,7 @@ void main(){
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
     gl.useProgram(prog);
     const loc = {}; ['aP', 'aN'].forEach((k) => (loc[k] = gl.getAttribLocation(prog, k)));
-    ['uVP', 'uM', 'uC', 'uA', 'uLit', 'uEye', 'uBg', 'uGlow'].forEach((k) => (loc[k] = gl.getUniformLocation(prog, k)));
+    ['uVP', 'uM', 'uC', 'uA', 'uLit', 'uEye', 'uBg', 'uGlow', 'uClip', 'uPlane', 'uCut', 'uBand'].forEach((k) => (loc[k] = gl.getUniformLocation(prog, k)));
     gl.enableVertexAttribArray(loc.aP); gl.enableVertexAttribArray(loc.aN);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -207,6 +240,7 @@ void main(){
       const n = {
         mesh: o.mesh ? upload(o.mesh) : null, color: o.color || '--ink-3', alpha: o.alpha ?? 1, lit: o.lit ?? true, glow: o.glow || 0,
         matrix: o.matrix || M.id(), children: [], visible: o.visible ?? true, part: o.part || null, name: o.name || '',
+        clip: o.clip || null,   // a node whose frame holds the section plane x = cut.x; null for no cutting
         add(c) { c.parent = n; n.children.push(c); return c; },
         setMesh(m) { n.mesh = m ? upload(m) : null; },
       };
@@ -219,6 +253,7 @@ void main(){
       fov: opts.fov || 0.62, minD: opts.minD || 80, maxD: opts.maxD || 2000,
     };
     const state = { vp: M.id(), eye: [0, 0, 0], w: 1, h: 1, highlight: null, ghost: 0.22 };
+    const cut = { on: false, x: 0, color: '--accent' };
 
     function eye() {
       const cp = Math.cos(cam.pitch);
@@ -275,6 +310,20 @@ void main(){
         const c = typeof it.n.color === 'function' ? it.n.color() : color(it.n.color);
         gl.uniform3fv(loc.uC, c); gl.uniform1f(loc.uA, it.a);
         gl.uniform1f(loc.uLit, it.n.lit && !m.lines ? 1 : 0);
+        const F = cut.on && it.n.clip && it.n.clip.world;
+        gl.uniform1f(loc.uClip, F ? 1 : 0);
+        if (F) {
+          // The plane is x = cut.x in frame F. Open the side that faces the camera: if the eye is on the
+          // kept side, mirror the plane to x = -cut.x and flip it.
+          let nn = M.dir(F, [1, 0, 0]); const l = Math.hypot(...nn); nn = nn.map((q) => q / l);
+          let pp = M.apply(F, [cut.x, 0, 0]), dd = nn[0] * pp[0] + nn[1] * pp[1] + nn[2] * pp[2];
+          if (nn[0] * e[0] + nn[1] * e[1] + nn[2] * e[2] - dd < 0) {
+            pp = M.apply(F, [-cut.x, 0, 0]); nn = nn.map((q) => -q); dd = nn[0] * pp[0] + nn[1] * pp[1] + nn[2] * pp[2];
+          }
+          gl.uniform4f(loc.uPlane, nn[0], nn[1], nn[2], dd);
+          gl.uniform3fv(loc.uCut, color(cut.color));
+          gl.uniform1f(loc.uBand, 0.25 + cam.distance * 0.0018);
+        }
         gl.uniform1f(loc.uGlow, hl && hl.has(it.part) ? Math.max(it.n.glow, 0.18) : it.n.glow);
         gl.drawArrays(m.lines ? gl.LINES : gl.TRIANGLES, 0, m.count);
       };
@@ -354,7 +403,7 @@ void main(){
     new ResizeObserver(request).observe(canvas);
 
     return {
-      gl, root, cam, node, request, project, fly, state,
+      gl, root, cam, node, request, project, fly, state, cut,
       onFrame: (f) => hooks.push(f), onCamera: (f) => listeners.push(f),
       // part: null, one part id, or an array of ids
       setHighlight(part) { state.highlight = part == null ? null : new Set([].concat(part)); request(); },

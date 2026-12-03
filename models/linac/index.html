@@ -20,7 +20,7 @@
   --accent-wash: rgba(13, 102, 112, .08); --signal-wash: rgba(154, 86, 0, .1);
   --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #B5703A; --m-tungsten: #5F666E; --m-steel: #99A3AA;
   --m-magnet: #2C6E8C; --m-coil: #B0832E; --m-chamber: #C2A64A; --m-rf: #8B7A5E; --m-panel: #39434C;
-  --m-couch: #2A2E33; --m-phantom: #8DB3C4;
+  --m-couch: #2A2E33; --m-phantom: #8DB3C4; --m-shell-in: #BFC4C3;
   --glass: rgba(248, 249, 247, .9);
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -36,7 +36,7 @@
     --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
     --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
     --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-    --m-couch: #3C4248; --m-phantom: #7FA6B8;
+    --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #2C3335;
     --glass: rgba(25, 32, 34, .9);
   }
 }
@@ -49,7 +49,7 @@
   --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
   --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
   --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-  --m-couch: #3C4248; --m-phantom: #7FA6B8;
+  --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #2C3335;
   --glass: rgba(25, 32, 34, .9);
 }
 
@@ -184,7 +184,7 @@ dialog form { text-align: right; margin-top: 12px; }
     <ul class="hint">
       <li><b>Drag</b> to turn, <b>shift-drag</b> to pan, <b>ctrl + scroll</b> to zoom</li>
       <li><b>Numbers</b> in the model jump to that step</li>
-      <li><b>Machine</b> panel: rotate the gantry, shape the field, switch to electrons</li>
+      <li><b>Machine</b> panel: rotate the gantry, shape the field, cut the covers open, switch to electrons</li>
     </ul>
     <p class="note">Geometry is approximate and copies no single manufacturer.</p>
     <footer><span></span><button type="button" class="primary" data-next>Start at the RF source →</button></footer>
@@ -377,9 +377,11 @@ dialog form { text-align: right; margin-top: 12px; }
         </div></div>
         <div class="ctl"><span class="lab">Covers</span><div class="chips">
           <button class="chip" type="button" data-covers="on" aria-pressed="false">On</button>
-          <button class="chip" type="button" data-covers="ghost" aria-pressed="true">Ghost</button>
+          <button class="chip" type="button" data-covers="cut" aria-pressed="true">Cutaway</button>
+          <button class="chip" type="button" data-covers="ghost" aria-pressed="false">Ghost</button>
           <button class="chip" type="button" data-covers="off" aria-pressed="false">Off</button>
         </div></div>
+        <div class="ctl"><label for="m-cut">Cut depth <output>85%</output></label><input type="range" id="m-cut" min="0" max="100" step="1" value="85"></div>
         <div class="ctl"><span class="lab">View</span><div class="btns">
           <button type="button" id="m-beam" aria-pressed="true">Beam</button>
           <button type="button" id="m-arc" aria-pressed="false">Arc</button>

@@ -24,7 +24,7 @@
   const PAIRS = [];
   { let z = -20; for (let i = 0; i < 60; i++) { const w = i < 10 || i >= 50 ? 1 : 0.5; PAIRS.push([z, z + w]); z += w; } }
 
-  const state = { gantry: 0, coll: 0, couch: 0, fx: 10, fy: 10, shape: 'circle', covers: 'ghost', beam: true, mode: 'x', k: 0 };
+  const state = { gantry: 0, coll: 0, couch: 0, fx: 10, fy: 10, shape: 'circle', covers: 'cut', cut: 85, beam: true, mode: 'x', k: 0 };
 
   /* ---------------- Helpers ---------------- */
   const part = (o) => v.node(o);
@@ -45,29 +45,66 @@
     room.add(part({ mesh: sphere(1.6), color: '--s3', glow: 0.6, part: 'iso' }));
   }
 
+  /* ---------------- Covers ----------------
+     Each cover is a thin shell: an outer skin and an inner skin 2 cm inside it. In cutaway mode a
+     section plane (x = cut, in the frame of the node that carries the cover) slices both skins, and the
+     shader paints the cut edge. */
+  const covers = [];   // { node, inner } pairs that follow the covers setting
+  function shell(parent, outer, inner, o) {
+    const a = parent.add(part(Object.assign({ mesh: outer, color: '--m-shell' }, o)));
+    const b = inner ? parent.add(part(Object.assign({}, o, { mesh: inner, color: '--m-shell-in' }))) : null;
+    covers.push({ node: a, inner: b });
+    return a;
+  }
+  // A rounded box as two skins; xf maps the extrusion frame (u, v, w) into place.
+  function shellBox(parent, x0, y0, x1, y1, r, z0, z1, t, xf, o) {
+    const out = G.extrude(G.roundPoly(x0, y0, x1, y1, r), z0, z1);
+    const inn = t ? G.extrude(G.roundPoly(x0 + t, y0 + t, x1 - t, y1 - t, r.map((q) => Math.max(0, q - t))), z0 + t, z1 - t) : null;
+    return shell(parent, xf ? G.xf(out, xf) : out, inn && (xf ? G.xf(inn, xf) : inn), o);
+  }
+  // A surface of revolution about Y as two skins (inner radius t smaller).
+  function shellLathe(parent, prof, t, seg, o, xf) {
+    // inner profile: each point moved inward along the average normal of its two profile segments
+    const nrm = (a, b) => { const tr = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tr, ty) || 1; return [ty / l, -tr / l]; };
+    const innerProf = prof.map((p, i) => {
+      const n1 = i > 0 ? nrm(prof[i - 1], p) : null, n2 = i < prof.length - 1 ? nrm(p, prof[i + 1]) : null;
+      let nx = (n1 ? n1[0] : 0) + (n2 ? n2[0] : 0), ny = (n1 ? n1[1] : 0) + (n2 ? n2[1] : 0); const l = Math.hypot(nx, ny) || 1;
+      return [Math.max(0, p[0] + (t * nx) / l), p[1] + (t * ny) / l];   // profiles walk so this normal points inward
+    });
+    const out = G.lathe(prof, seg), inn = G.lathe(innerProf, seg);
+    return shell(parent, xf ? G.xf(out, xf) : out, xf ? G.xf(inn, xf) : inn, o);
+  }
+  const SWAP_ZYX = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1];   // (u, v, w) → (z, y, x)
+
   /* Stand, modulator, RF source (fixed to the room) */
-  const covers = [];   // nodes whose alpha follows the covers setting
-  const cover = (o) => { const n = part(Object.assign({ color: '--m-shell' }, o)); covers.push(n); return n; };
-  room.add(cover({ mesh: G.box(150, 270, 90, 0, FLOOR + 135, -190), part: 'stand' }));
-  room.add(cover({ mesh: G.box(60, 190, 60, 150, FLOOR + 95, -200), part: 'modulator' }));
-  room.add(part({ mesh: G.box(56, 6, 56, 150, FLOOR + 193, -200), color: '--m-shell-2', part: 'modulator' }));
+  shellBox(room, -100, FLOOR, 100, 160, [0, 0, 60, 60], -262, -162, 2.5, null, { part: 'stand', clip: room });
+  shellBox(room, 120, FLOOR, 180, FLOOR + 190, [0, 0, 8, 8], -232, -170, 2, null, { part: 'modulator', clip: room });
+  room.add(part({ mesh: G.extrude(G.roundPoly(-104, FLOOR, 104, FLOOR + 6, [0, 0, 3, 3]), -266, -150), color: '--m-shell-2', part: 'stand' }));
   // Klystron (or magnetron) standing in the stand, its RF waveguide, circulator and the rotary joint
   room.add(part({ mesh: G.merge(G.cyl(9, 9, -40, 30), G.cyl(13, 13, 30, 46), G.xf(G.cyl(6, 6, -60, -40), M.id())), color: '--m-rf', part: 'rf', matrix: M.T(38, 0, -195) }));
-  room.add(part({ mesh: G.merge(G.box(6, 30, 4, 38, 60, -195), G.box(34, 6, 4, 21, 75, -195), G.box(6, 75, 4, 4, 40, -195), G.box(6, 6, 52, 4, 3, -168)), color: '--m-copper', part: 'rf' }));
+  room.add(part({ mesh: G.merge(G.box(6, 30, 4, 38, 60, -195), G.box(34, 6, 4, 21, 75, -195), G.box(6, 75, 4, 4, 40, -195), G.box(6, 6, 33, 4, 3, -180.5)), color: '--m-copper', part: 'rf' }));
   room.add(part({ mesh: G.box(14, 14, 10, 38, 50, -195), color: '--m-steel', part: 'rf', name: 'circulator' }));
-  room.add(part({ mesh: alongZ(G.cyl(5, 5, -146, -138)), color: '--m-steel', part: 'rf', name: 'rotary joint' }));
+  room.add(part({ mesh: alongZ(G.cyl(5, 5, -166, -156)), color: '--m-steel', part: 'rf', name: 'rotary joint' }));
 
   /* ---------------- Gantry (rotates about Z) ---------------- */
   const gantry = room.add(part({}));
-  gantry.add(cover({ mesh: alongZ(G.cyl(98, 98, -146, -134, 64)), color: '--m-shell-2', part: 'stand' }));
-  gantry.add(cover({ mesh: G.box(66, 48, 160, 0, 128, -55), part: 'guide' }));             // arm over the waveguide
-  const headShell = G.prism([[-30, 105], [30, 105], [30, 74], [24, 66], [-24, 66], [-30, 74]], -27, 27);
-  gantry.add(cover({ mesh: headShell, part: 'target' }));
-  // Counterweight / beam stopper side of the drum
-  gantry.add(cover({ mesh: G.box(70, 30, 30, 0, -78, -120), color: '--m-shell-2', part: 'epid' }));
+  // Drum: the rotating face of the stand (a lathe about the gantry axis)
+  shellLathe(gantry, [[0, -146], [94, -146], [103, -148], [108, -153], [108, -162]], 2, 72, { part: 'stand', clip: gantry }, M.Rx(H));
+  // Gantry bearing ring inside the drum
+  gantry.add(part({ mesh: alongZ(G.pipe(84, 90, -160, -150, 64)), color: '--m-steel', part: 'stand' }));
+  // Arm over the waveguide: a side profile (z, y) with a rounded nose, extruded across x
+  shellBox(gantry, -150, 98, 26, 160, [0, 14, 30, 10], -36, 36, 2, SWAP_ZYX, { part: 'guide', clip: gantry });
+  // Treatment head: turned about the beam axis
+  shellLathe(gantry, [[34, 100], [37, 93], [37, 75], [34, 66], [30, 61]], 2, 56, { part: 'target', clip: gantry });
+  // MV imager arm and housing
+  gantry.add(part({ mesh: G.extrude(G.roundPoly(-5, -62, 5, -54, [3, 3, 3, 3]), -150, -24), color: '--m-shell-2', part: 'epid' }));
+  shellBox(gantry, -27, -27, 27, 27, [6, 6, 6, 6], 46, 54, 1.5, M.Rx(H), { part: 'epid', clip: gantry });
+  // kV tube and kV panel housings
+  shellBox(gantry, 102, -14, 126, 14, [5, 5, 5, 5], -16, 16, 1.5, null, { part: 'kv', clip: gantry });
+  shellBox(gantry, -54, -24, -47, 24, [2, 2, 2, 2], -24, 24, 1, null, { part: 'kv', clip: gantry });
 
-  // RF feed inside the gantry: from the rotary joint up to the waveguide coupler
-  gantry.add(part({ mesh: G.merge(G.box(6, 6, 10, 4, 3, -136), G.box(6, BEAM_Y - 3, 6, 4, BEAM_Y / 2 + 4, -132), G.box(6, 6, 70, 4, BEAM_Y + 6, -98), G.box(6, 4, 6, 4, BEAM_Y + 4, -60)), color: '--m-copper', part: 'rf' }));
+  // RF feed inside the gantry: from the rotary joint, up inside the drum, along the arm to the coupler
+  gantry.add(part({ mesh: G.merge(G.box(6, 6, 6, 4, 3, -155), G.box(6, BEAM_Y + 3, 6, 4, (BEAM_Y + 6) / 2 + 1, -155), G.box(6, 6, 98, 4, BEAM_Y + 6, -109), G.box(6, 4, 6, 4, BEAM_Y + 4, -60)), color: '--m-copper', part: 'rf' }));
 
   // Electron gun
   gantry.add(part({ mesh: alongZ(G.merge(G.cyl(4.5, 4.5, -118, -104), G.cyl(3, 3, -104, -100), G.lathe([[0, -122], [2.4, -122], [4.5, -118]], 24))), color: '--m-steel', part: 'gun', matrix: M.T(0, BEAM_Y, 0) }));
@@ -145,7 +182,7 @@
 
   // Collimator assembly (rotates about the beam axis)
   const coll = gantry.add(part({}));
-  coll.add(cover({ mesh: G.pipe(26, 30, 43, 66, 48), color: '--m-shell-2', part: 'mlc' }));
+  shellLathe(coll, [[30, 61.5], [31, 58], [31, 46], [29, 43], [24, 42], [9, 42]], 1.5, 56, { part: 'mlc', clip: gantry });
   const jawsNode = coll.add(part({ color: '--m-tungsten', part: 'jaws' }));
   const mlcNode = coll.add(part({ color: '--m-tungsten', part: 'mlc' }));
   const fieldNode = coll.add(part({ color: '--s1', alpha: 0.26, glow: 0.45, part: 'iso' }));
@@ -157,16 +194,16 @@
 
   // Imagers: MV panel opposite the source, kV tube and kV panel at 90°
   gantry.add(part({ mesh: G.box(43, 3, 43, 0, -50, 0), color: '--m-panel', part: 'epid' }));
-  gantry.add(part({ mesh: G.merge(G.box(6, 6, 120, 0, -56, -75), G.box(8, 24, 6, 0, -66, -134)), color: '--m-shell-2', part: 'epid' }));
-  gantry.add(part({ mesh: G.merge(G.box(20, 24, 30, 112, 0, 0), G.xf(G.cyl(9, 5, 0, 6, 24), M.chain(M.T(102, 0, 0), M.Rz(H)))), color: '--m-shell', part: 'kv' }));
-  gantry.add(part({ mesh: G.box(3, 40, 40, -50, 0, 0), color: '--m-panel', part: 'kv' }));
-  gantry.add(part({ mesh: G.merge(G.box(6, 6, 125, 116, 0, -70), G.box(6, 6, 125, -54, 0, -70)), color: '--m-shell-2', part: 'kv' }));
+  // kV tube (anode housing and port), kV flat panel, and their support arms
+  gantry.add(part({ mesh: G.merge(alongX(G.cyl(7, 7, 106, 122, 24)), G.xf(G.cyl(5, 3, 0, 4, 20), M.chain(M.T(102, 0, 0), M.Rz(H)))), color: '--m-steel', part: 'kv' }));
+  gantry.add(part({ mesh: G.box(2, 40, 40, -50.5, 0, 0), color: '--m-panel', part: 'kv' }));
+  gantry.add(part({ mesh: G.merge(G.extrude(G.roundPoly(110, -4, 120, 4, [3, 3, 3, 3]), -150, -16), G.extrude(G.roundPoly(-56, -4, -48, 4, [3, 3, 3, 3]), -150, -24)), color: '--m-shell-2', part: 'kv' }));
 
   /* ---------------- Couch (rotates about the vertical axis through the isocentre) ---------------- */
   const couch = room.add(part({}));
   couch.add(part({ mesh: G.cyl(70, 70, FLOOR, FLOOR + 1, 64), color: '--m-shell-2', part: 'couch' }));
   couch.add(part({ mesh: G.box(53, 5, 200, 0, -20.5, 60), color: '--m-couch', part: 'couch' }));
-  couch.add(cover({ mesh: G.box(40, -23 - (FLOOR + 8), 50, 0, (-23 + FLOOR + 8) / 2, 110), color: '--m-shell', part: 'couch' }));
+  shellBox(couch, -20, FLOOR + 8, 20, -23, [4, 4, 6, 6], 85, 135, 1.5, null, { part: 'couch', clip: couch });
   couch.add(part({ mesh: G.box(70, 8, 90, 0, FLOOR + 4, 110), color: '--m-shell-2', part: 'couch' }));
   // Phantom patient: an elliptical water cylinder
   couch.add(part({ mesh: G.xf(alongZ(G.cyl(16, 16, -45, 45, 40)), M.chain(M.T(0, -6, 10), M.S(1, 0.75, 1))), color: '--m-phantom', alpha: 0.32, part: 'couch', name: 'phantom' }));
@@ -252,9 +289,16 @@
     couch.matrix = M.Ry((state.couch * Math.PI) / 180);
     v.request();
   }
+  // Covers: on (closed shells), cut (sliced open by the section plane), ghost (see-through), off.
   function applyCovers() {
-    const a = state.covers === 'on' ? 1 : state.covers === 'ghost' ? 0.2 : 0;
-    covers.forEach((n) => { n.visible = a > 0; n.alpha = a; });
+    const c = state.covers, a = c === 'ghost' ? 0.18 : 1;
+    covers.forEach(({ node, inner }) => {
+      node.visible = c !== 'off'; node.alpha = a;
+      if (inner) inner.visible = c === 'cut';
+    });
+    v.cut.on = c === 'cut';
+    v.cut.x = 70 - 0.8 * state.cut;
+    cutCtl.hidden = c !== 'cut';
     v.request();
   }
   function applyBeam() {
@@ -324,6 +368,8 @@
   };
   chipGroup('data-shape', 'shape', rebuild);
   chipGroup('data-covers', 'covers', applyCovers);
+  const cutCtl = Lab.$('#m-cut', root).closest('.ctl');
+  Lab.slider(Lab.$('#m-cut', root), (x) => x.toFixed(0) + '%', (x) => { state.cut = x; applyCovers(); });
   chipGroup('data-mode', 'mode', setMode);
   // Electron mode: slide the target aside, turn the carousel to the foil, fit the applicator.
   let modeAnim = 0;
