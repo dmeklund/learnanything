@@ -61,6 +61,31 @@
     m.n.push(...na, ...nb, ...nc);
   }
   function quad(m, a, b, c, d, na, nb, nc, nd) { tri(m, a, b, c, na, nb, nc); tri(m, a, c, d, na, nc, nd); }
+  // 2D polygon helpers: signed area (positive when counter-clockwise), outward edge normals, ear clipping.
+  function area(p) { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+  function edgeNormals(p) {
+    return p.map((a, i) => { const b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dy / l, -dx / l]; });
+  }
+  function earcut(p) {
+    const idx = p.map((_, i) => i), out = [];
+    if (area(p) < 0) idx.reverse();
+    const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+    const inTri = (q, a, b, c) => cr(a, b, q) > 0 && cr(b, c, q) > 0 && cr(c, a, q) > 0;
+    let guard = 0;
+    while (idx.length > 3 && guard++ < 20000) {
+      const L = idx.length; let cut = false;
+      for (let k = 0; k < L; k++) {
+        const i0 = idx[(k - 1 + L) % L], i1 = idx[k], i2 = idx[(k + 1) % L], c = cr(p[i0], p[i1], p[i2]);
+        if (Math.abs(c) < 1e-9) { idx.splice(k, 1); cut = true; break; }   // collinear: drop the vertex
+        if (c < 0) continue;                                                  // reflex corner
+        if (idx.some((j) => j !== i0 && j !== i1 && j !== i2 && inTri(p[j], p[i0], p[i1], p[i2]))) continue;
+        out.push([i0, i1, i2]); idx.splice(k, 1); cut = true; break;
+      }
+      if (!cut) break;
+    }
+    if (idx.length === 3) out.push(idx.slice());
+    return out;
+  }
 
   const mesh = {
     // Axis-aligned box centred at (cx, cy, cz).
@@ -165,6 +190,63 @@
         tri(m, [...poly[0], z0], [...poly[i + 1], z0], [...poly[i], z0], [0, 0, -1], [0, 0, -1], [0, 0, -1]);
       }
       return m;
+    },
+    // Round the corners of a closed polygon (convex or concave) with circular fillets.
+    // r is one radius or one per vertex; a fillet shrinks to fit when its edges are short.
+    fillet(pts, r, seg = 8) {
+      const out = [], n = pts.length;
+      for (let i = 0; i < n; i++) {
+        const P = pts[i], A = pts[(i - 1 + n) % n], B = pts[(i + 1) % n], rr = Array.isArray(r) ? r[i] : r;
+        const la = Math.hypot(A[0] - P[0], A[1] - P[1]), lb = Math.hypot(B[0] - P[0], B[1] - P[1]);
+        const u = [(A[0] - P[0]) / la, (A[1] - P[1]) / la], w = [(B[0] - P[0]) / lb, (B[1] - P[1]) / lb];
+        const th = Math.acos(Math.max(-1, Math.min(1, u[0] * w[0] + u[1] * w[1])));
+        if (!rr || th > Math.PI - 1e-3 || th < 1e-3) { out.push(P); continue; }
+        const t = Math.min(rr / Math.tan(th / 2), 0.5 * la, 0.5 * lb), r2 = t * Math.tan(th / 2);
+        let bx = u[0] + w[0], by = u[1] + w[1]; const bl = Math.hypot(bx, by); bx /= bl; by /= bl;
+        const cx = P[0] + (bx * r2) / Math.sin(th / 2), cy = P[1] + (by * r2) / Math.sin(th / 2);
+        const a0 = Math.atan2(P[1] + u[1] * t - cy, P[0] + u[0] * t - cx), a1 = Math.atan2(P[1] + w[1] * t - cy, P[0] + w[0] * t - cx);
+        let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        for (let k = 0; k <= seg; k++) { const a = a0 + (da * k) / seg; out.push([cx + r2 * Math.cos(a), cy + r2 * Math.sin(a)]); }
+      }
+      return out;
+    },
+    // Move every edge of a counter-clockwise polygon outward by d (inward when d < 0), with mitred corners.
+    offset(poly, d) {
+      const n = poly.length, en = edgeNormals(poly);
+      return poly.map((p, i) => {
+        const e0 = en[(i - 1 + n) % n], e1 = en[i];
+        let nx = e0[0] + e1[0], ny = e0[1] + e1[1]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+        const k = d / Math.max(0.35, nx * e1[0] + ny * e1[1]);
+        return [p[0] + nx * k, p[1] + ny * k];
+      });
+    },
+    // A slab: a polygon (any simple shape, counter-clockwise) extruded from z0 to z1 with its edges rounded
+    // over by a quarter-round of radius b. Returns { body, trim }: trim holds the rounded edges of the
+    // polygon edges for which trimEdge(a, b) is true (a, b: the edge's end points), so they can take another color.
+    slab(poly, z0, z1, b, trimEdge = null, seg = 4) {
+      if (area(poly) < 0) poly = poly.slice().reverse();
+      const body = Mesh(), trim = Mesh(), n = poly.length, en = edgeNormals(poly);
+      const vnrm = poly.map((p, i) => { const e0 = en[(i - 1 + n) % n], e1 = en[i]; const x = e0[0] + e1[0], y = e0[1] + e1[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; });
+      // rings from the bottom cap edge, round the lower bevel, up the side, round the upper bevel
+      const rings = [];
+      for (let k = 0; k <= seg; k++) { const a = H90 - (k / seg) * H90; rings.push([b * (1 - Math.cos(a)), z0 + b - b * Math.sin(a), Math.cos(a), -Math.sin(a), true]); }
+      for (let k = 0; k <= seg; k++) { const a = (k / seg) * H90; rings.push([b * (1 - Math.cos(a)), z1 - b + b * Math.sin(a), Math.cos(a), Math.sin(a), true]); }
+      const ringPts = rings.map(([ins]) => (ins > 1e-9 ? mesh.offset(poly, -ins) : poly));
+      for (let r = 0; r < rings.length - 1; r++) {
+        const [, za, ca, sa] = rings[r], [, zb, cb, sb] = rings[r + 1], side = r === seg;
+        const Pa = ringPts[r], Pb = ringPts[r + 1];
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, m = !side && trimEdge && trimEdge(poly[i], poly[j]) ? trim : body;
+          const N = (v, c, s) => [v[0] * c, v[1] * c, s];
+          quad(m, [...Pa[i], za], [...Pa[j], za], [...Pb[j], zb], [...Pb[i], zb], N(vnrm[i], ca, sa), N(vnrm[j], ca, sa), N(vnrm[j], cb, sb), N(vnrm[i], cb, sb));
+        }
+      }
+      const cap = b > 1e-9 ? mesh.offset(poly, -b) : poly;
+      earcut(cap).forEach(([i, j, k]) => {
+        tri(body, [...cap[i], z1], [...cap[j], z1], [...cap[k], z1], [0, 0, 1], [0, 0, 1], [0, 0, 1]);
+        tri(body, [...cap[i], z0], [...cap[k], z0], [...cap[j], z0], [0, 0, -1], [0, 0, -1], [0, 0, -1]);
+      });
+      return { body, trim };
     },
     // Line segments (unlit): pairs of points.
     lines(pairs) { const m = Mesh(); m.lines = true; pairs.forEach(([a, b]) => { m.p.push(...a, ...b); m.n.push(0, 1, 0, 0, 1, 0); }); return m; },

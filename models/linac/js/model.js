@@ -1,8 +1,10 @@
 /* Model 1: a C-arm medical linac in 3D.
    Units are centimetres. The isocentre is the origin, Y is up, the gantry turns about the Z axis,
    and the gantry stand sits at negative Z. In the gantry frame the beam points down (-Y) and the
-   x-ray target is at y = 100 (SAD 100 cm). Dimensions follow the common layout of modern machines
-   and are approximate; they are not taken from any one manufacturer's drawings. */
+   x-ray target is at y = 100 (SAD 100 cm). The covers are shaped after a Varian TrueBeam from
+   photographs, and the klystron after a 5.5 MW S-band medical tube's outline drawing; every dimension
+   is an estimate, not a manufacturer's drawing. The gantry has to clear the floor at 180°, so nothing
+   on it reaches more than about 129 cm from the gantry axis. */
 (function () {
   const root = Lab.$('#fig-model');
   if (!root || !window.View3D) return;
@@ -14,7 +16,7 @@
 
   /* ---------------- Geometry constants ---------------- */
   const SAD = 100, FLOOR = -130;
-  const BEAM_Y = 118, BEND_R = 7, BEND_C = [7, BEAM_Y + BEND_R]; // bending-magnet orbit centre (z, y)
+  const BEAM_Y = 108, BEND_R = 5, BEND_C = [5, BEAM_Y + BEND_R]; // bending-magnet orbit centre (z, y)
   const WG = { z0: -100, z1: -8, cell: 5.25 };                     // accelerating waveguide along z
   const JAW_Y = { top: 72, bot: 64 }, JAW_X = { top: 63, bot: 55 }; // upper (Y) and lower (X) jaws
   const MLC = { top: 54, bot: 48 };
@@ -76,35 +78,115 @@
   }
   const SWAP_ZYX = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1];   // (u, v, w) → (z, y, x)
 
-  /* Stand, modulator, RF source (fixed to the room) */
-  shellBox(room, -100, FLOOR, 100, 160, [0, 0, 60, 60], -262, -162, 2.5, null, { part: 'stand', clip: room });
-  shellBox(room, 120, FLOOR, 180, FLOOR + 190, [0, 0, 8, 8], -232, -170, 2, null, { part: 'modulator', clip: room });
-  room.add(part({ mesh: G.extrude(G.roundPoly(-104, FLOOR, 104, FLOOR + 6, [0, 0, 3, 3]), -266, -150), color: '--m-shell-2', part: 'stand' }));
-  // Klystron (or magnetron) standing in the stand, its RF waveguide, circulator and the rotary joint
-  room.add(part({ mesh: G.merge(G.cyl(9, 9, -40, 30), G.cyl(13, 13, 30, 46), G.xf(G.cyl(6, 6, -60, -40), M.id())), color: '--m-rf', part: 'rf', matrix: M.T(38, 0, -195) }));
-  room.add(part({ mesh: G.merge(G.box(6, 30, 4, 38, 60, -195), G.box(34, 6, 4, 21, 75, -195), G.box(6, 75, 4, 4, 40, -195), G.box(6, 6, 33, 4, 3, -180.5)), color: '--m-copper', part: 'rf' }));
-  room.add(part({ mesh: G.box(14, 14, 10, 38, 50, -195), color: '--m-steel', part: 'rf', name: 'circulator' }));
+  // A slab cover: a side profile in (u, v) extruded across w with rounded edges, as two skins.
+  // trim(a, b) picks the profile edges whose rounded edge takes the trim color.
+  function shellSlab(parent, prof, w0, w1, b, t, xf, o, trim) {
+    const out = G.slab(prof, w0, w1, b, trim), inn = t ? G.slab(G.offset(prof, -t), w0 + t, w1 - t, Math.max(0.5, b - t)).body : null;
+    const X = (m) => (xf ? G.xf(m, xf) : m);
+    const n = shell(parent, X(out.body), inn && X(inn), o);
+    if (out.trim.p.length) { const tn = parent.add(part(Object.assign({}, o, { mesh: X(out.trim), color: '--m-trim' }))); covers.push({ node: tn, inner: null }); }
+    return n;
+  }
+  const bar = (x0, y0, x1, y1, r, z0, z1) => G.extrude(G.roundPoly(x0, y0, x1, y1, [r, r, r, r]), z0, z1);
+
+  /* ---------------- Stand (fixed to the room) ----------------
+     A tall cabinet behind the gantry. It holds the RF source: the pulse-transformer oil tank, the klystron
+     standing on it in its focusing solenoid, the output waveguide with its ceramic window, the circulator
+     and load, SF6 gas, and the waveguide run to the rotary joint on the gantry axis. */
+  const ST = { x: 62, z0: -262, z1: -150, top: 123 };
+  shellSlab(room, G.fillet([[ST.z0, FLOOR], [ST.z1, FLOOR], [ST.z1, ST.top], [ST.z0, ST.top]], [0, 0, 30, 10]), -ST.x, ST.x, 5, 2.5, SWAP_ZYX, { part: 'stand', clip: room });
+  room.add(part({ mesh: G.extrude(G.roundPoly(-ST.x - 3, FLOOR, ST.x + 3, FLOOR + 5, [0, 0, 2, 2]), ST.z0 - 3, ST.z1 + 2), color: '--m-shell-2', part: 'stand' }));
+  // recessed service seams down each side
+  room.add(part({ mesh: G.merge(G.box(0.6, 200, 3, ST.x + 0.1, FLOOR + 108, -212), G.box(0.6, 200, 3, -ST.x - 0.1, FLOOR + 108, -212)), color: '--m-shell-2', part: 'stand', clip: room }));
+  // Modulator: a separate cabinet. Its pulse-forming network and switch drive the klystron cathode
+  // through a pulse transformer in the oil tank, by a cable along the floor.
+  shellBox(room, 70, FLOOR, 130, FLOOR + 190, [0, 0, 8, 8], -350, -288, 2, null, { part: 'modulator', clip: room });
+  room.add(part({ mesh: G.tube([[90, FLOOR + 4, -288], [90, FLOOR + 4, -275], [-6, FLOOR + 4, -240], [-6, FLOOR + 4, -230]], 1.6, 8), color: '--m-panel', part: 'modulator', name: 'pulse cable' }));
+
+  // Klystron, gun down in oil, collector up (the tube's mounting position). Axis at KL.
+  // Section heights follow a 5.5 MW S-band medical klystron: about 23 cm of gun below the tank lid,
+  // 44 cm of cavities inside the solenoid, 27 cm of output section and collector above it.
+  const KL = { x: -26, z: -222, lid: FLOOR + 50 };
+  {
+    const y0 = KL.lid, at = (m) => G.xf(m, M.T(KL.x, 0, KL.z));
+    // oil tank with the pulse transformer; drawn see-through so the gun shows inside
+    room.add(part({ mesh: G.extrude(G.roundPoly(-28, FLOOR, 22, y0, [0, 0, 3, 3]), -26, 26), matrix: M.chain(M.T(KL.x, 0, KL.z), M.Ry(H)), color: '--m-oil', alpha: 0.5, part: 'rf', name: 'oil tank' }));
+    room.add(part({ mesh: at(G.merge(G.box(18, 30, 18, 12, FLOOR + 18, 0), G.cyl(4, 4, FLOOR + 33, y0 - 4, 16))), color: '--m-copper', part: 'rf', name: 'pulse transformer' }));
+    room.add(part({ mesh: at(G.cyl(24, 24, y0, y0 + 1.2, 40)), color: '--m-steel', part: 'rf', name: 'tank lid' }));
+    // gun: ceramic insulator and cathode stem in the oil
+    room.add(part({ mesh: at(G.lathe([[0, y0 - 23], [4.5, y0 - 23], [5.5, y0 - 20], [6.7, y0 - 17], [6.7, y0], [0, y0]], 28)), color: '--m-ceramic', part: 'rf', name: 'klystron gun' }));
+    // focusing solenoid around the cavity section
+    room.add(part({ mesh: at(G.merge(G.pipe(9, 20, y0 + 1.2, y0 + 45, 48), G.pipe(9, 21.5, y0 + 1.2, y0 + 3, 48), G.pipe(9, 21.5, y0 + 43, y0 + 45, 48))), color: '--m-magnet', part: 'rf', name: 'focusing solenoid' }));
+    // drift tube and cavities (visible above and below the solenoid), output cavity, collector
+    room.add(part({ mesh: at(G.merge(G.cyl(6.7, 6.7, y0 + 1.2, y0 + 47, 28), G.cyl(8, 8, y0 + 47, y0 + 53, 28))), color: '--m-copper', part: 'rf', name: 'klystron body' }));
+    const fins = []; for (let k = 0; k < 7; k++) fins.push(G.pipe(8.5, 11, y0 + 56 + k * 2.4, y0 + 57.2 + k * 2.4, 28));
+    room.add(part({ mesh: at(G.merge(G.lathe([[0, y0 + 53], [8.5, y0 + 53], [8.5, y0 + 72], [6, y0 + 74], [0, y0 + 74]], 28), ...fins)), color: '--m-copper', part: 'rf', name: 'collector' }));
+    // ion pump on the output section, with its magnet
+    room.add(part({ mesh: at(G.merge(G.box(7, 9, 9, -12, y0 + 50, 0), G.box(2, 11, 11, -16.5, y0 + 50, 0))), color: '--m-steel', part: 'rf', name: 'ion pump' }));
+    room.add(part({ mesh: at(G.box(1.6, 11, 11, -18.3, y0 + 50, 0)), color: '--m-magnet', part: 'rf' }));
+    // cooling water lines to the collector
+    room.add(part({ mesh: G.merge(G.tube([[KL.x - 6, y0 + 73, KL.z + 4], [KL.x - 6, y0 + 78, KL.z + 4], [KL.x - 24, y0 + 78, KL.z + 4], [KL.x - 24, FLOOR + 55, KL.z + 4]], 0.9, 8), G.tube([[KL.x - 6, y0 + 73, KL.z - 4], [KL.x - 6, y0 + 80, KL.z - 4], [KL.x - 27, y0 + 80, KL.z - 4], [KL.x - 27, FLOOR + 55, KL.z - 4]], 0.9, 8)), color: '--m-steel', part: 'rf', name: 'water' }));
+  }
+  // WR-284 waveguide (7.2 × 3.4 cm): out of the output cavity, up through the ceramic window,
+  // the circulator, then over and down to the rotary joint on the gantry axis.
+  {
+    const y0 = KL.lid, wx = KL.x + 22, wy0 = y0 + 50, wyw = y0 + 82;   // run x, side-arm height, window height
+    const g = (a, b) => { const lo = a.map((v, i) => Math.min(v, b[i])), hi = a.map((v, i) => Math.max(v, b[i])); return G.box(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2); };
+    const wg = [
+      g([KL.x + 8, wy0 - 3.6, KL.z - 1.7], [wx + 1.7, wy0 + 3.6, KL.z + 1.7]),          // side arm from the output cavity
+      g([wx - 1.7, wy0 - 3.6, KL.z - 3.6], [wx + 1.7, wyw - 3, KL.z + 3.6]),            // up to the window
+      g([wx - 1.7, wyw + 3, KL.z - 3.6], [wx + 1.7, 20, KL.z + 3.6]),                  // window to circulator
+      g([wx - 1.7, 34, KL.z - 3.6], [wx + 1.7, 44, KL.z + 3.6]),                       // circulator to the bend
+      g([wx - 1.7, 40.4, KL.z - 3.6], [wx + 1.7, 47.6, -170]),                         // forward along the stand
+      g([-1.7, 40.4, -173.6], [wx + 1.7, 47.6, -166.4]),                               // across to the axis
+      g([-1.7, 3.6, -173.6], [1.7, 47.6, -166.4]),                                     // down to the gantry axis
+    ];
+    room.add(part({ mesh: G.merge(...wg), color: '--m-copper', part: 'rf', name: 'waveguide' }));
+    room.add(part({ mesh: G.merge(G.xf(G.cyl(5.5, 5.5, wyw - 3, wyw + 3, 28), M.T(wx, 0, KL.z)), G.xf(G.cyl(7, 7, wyw - 3.6, wyw - 3, 28), M.T(wx, 0, KL.z)), G.xf(G.cyl(7, 7, wyw + 3, wyw + 3.6, 28), M.T(wx, 0, KL.z))), color: '--m-ceramic', part: 'rf', name: 'ceramic window' }));
+    // circulator (ferrite junction) and its water load, which absorbs power reflected from the guide
+    room.add(part({ mesh: G.merge(G.box(16, 14, 16, wx, 27, KL.z), G.xf(alongX(G.cyl(4, 4, wx + 8, wx + 26, 20)), M.T(0, 27, KL.z))), color: '--m-steel', part: 'rf', name: 'circulator' }));
+    room.add(part({ mesh: G.xf(G.cyl(6.5, 6.5, 24, 30, 6), M.T(wx, 0, KL.z)), color: '--m-magnet', part: 'rf' }));
+    // SF6 bottle and line: the guide is pressurized with SF6 so it does not arc
+    room.add(part({ mesh: G.lathe([[0, FLOOR + 6], [9, FLOOR + 6], [9, FLOOR + 80], [6, FLOOR + 87], [2, FLOOR + 89], [2, FLOOR + 94], [0, FLOOR + 94]], 28), matrix: M.T(40, 0, -170), color: '--m-sf6', part: 'rf', name: 'SF6 bottle' }));
+    room.add(part({ mesh: G.tube([[40, FLOOR + 94, -170], [40, 30, -170], [wx + 1.7, 30, -186], [wx + 1.7, 40.4, -186]], 0.5, 6), color: '--m-steel', part: 'rf' }));
+  }
+  // control electronics on a rack behind the RF
+  room.add(part({ mesh: G.merge(G.box(30, 70, 26, 36, 70, -200), G.box(30, 40, 26, 36, -5, -200)), color: '--m-panel', part: 'stand' }));
   room.add(part({ mesh: alongZ(G.cyl(5, 5, -166, -156)), color: '--m-steel', part: 'rf', name: 'rotary joint' }));
 
   /* ---------------- Gantry (rotates about Z) ---------------- */
   const gantry = room.add(part({}));
-  // Drum: the rotating face of the stand (a lathe about the gantry axis)
-  shellLathe(gantry, [[0, -146], [94, -146], [103, -148], [108, -153], [108, -162]], 2, 72, { part: 'stand', clip: gantry }, M.Rx(H));
-  // Gantry bearing ring inside the drum
-  gantry.add(part({ mesh: alongZ(G.pipe(84, 90, -160, -150, 64)), color: '--m-steel', part: 'stand' }));
-  // Arm over the waveguide: a side profile (z, y) with a rounded nose, extruded across x
-  shellBox(gantry, -150, 98, 26, 160, [0, 14, 30, 10], -36, 36, 2, SWAP_ZYX, { part: 'guide', clip: gantry });
-  // Treatment head: turned about the beam axis
-  shellLathe(gantry, [[34, 100], [37, 93], [37, 75], [34, 66], [30, 61]], 2, 56, { part: 'target', clip: gantry });
-  // MV imager arm and housing
-  gantry.add(part({ mesh: G.extrude(G.roundPoly(-5, -62, 5, -54, [3, 3, 3, 3]), -150, -24), color: '--m-shell-2', part: 'epid' }));
+  // Main bearing and hub inside the stand
+  gantry.add(part({ mesh: G.merge(alongZ(G.pipe(52, 58, -164, -153, 72)), alongZ(G.pipe(10, 52, -155, -153, 72))), color: '--m-steel', part: 'stand' }));
+  // The gantry body: a C seen from the couch end, with the arm over the waveguide at the top, a lobe
+  // that houses the MV imager at the bottom, and an open throat between them. Its outer edge carries
+  // a trim band. Profile in (z, y), extruded across x.
+  const GW = 36;
+  const C_PROF = G.fillet([
+    [-148, -112], [-42, -112], [-22, -92], [-22, -66], [-40, -56], [-112, -56],
+    [-112, 78], [-92, 92], [-20, 92], [-20, 123], [-148, 123],
+  ], [22, 16, 10, 10, 8, 24, 20, 20, 4, 4, 30], 10);
+  const outer = (a, b) => Math.min(a[0], b[0]) < -140 || Math.max(a[1], b[1]) > 118 || Math.max(a[1], b[1]) < -104;
+  shellSlab(gantry, C_PROF, -GW, GW, 5, 2, SWAP_ZYX, { part: 'guide', clip: gantry }, outer);
+  // Treatment head: a drum turned about the beam axis, its top blending into the arm
+  shellLathe(gantry, [[0, 125], [20, 124.6], [32, 122.5], [39, 118], [42, 111], [42, 84.5], [41.2, 80], [38.5, 76.5], [35.5, 75.5]], 2, 64, { part: 'target', clip: gantry });
+  gantry.add(part({ mesh: G.pipe(41.9, 42.4, 82.5, 84.5, 64), color: '--m-trim', part: 'target', clip: gantry }));
+  // MV imager: panel housing on two short links from the lower lobe
+  gantry.add(part({ mesh: G.merge(bar(-24, -56, -20, -50, 1.5, -28, -22), bar(20, -56, 24, -50, 1.5, -28, -22)), color: '--m-shell-2', part: 'epid' }));
   shellBox(gantry, -27, -27, 27, 27, [6, 6, 6, 6], 46, 54, 1.5, M.Rx(H), { part: 'epid', clip: gantry });
-  // kV tube and kV panel housings
+  // kV imaging: the tube housing on one side, the flat panel on the other, each on a jointed arm from the
+  // side of the gantry body
   shellBox(gantry, 102, -14, 126, 14, [5, 5, 5, 5], -16, 16, 1.5, null, { part: 'kv', clip: gantry });
   shellBox(gantry, -54, -24, -47, 24, [2, 2, 2, 2], -24, 24, 1, null, { part: 'kv', clip: gantry });
+  gantry.add(part({ mesh: G.merge(
+    bar(GW - 2, -5, 118, 5, 4, -126, -114), bar(108, -5, 120, 5, 4, -120, -16),
+    bar(-54, -5, -GW + 2, 5, 4, -126, -114), bar(-56, -5, -46, 5, 4, -120, -24),
+  ), color: '--m-shell', part: 'kv' }));
+  gantry.add(part({ mesh: G.merge(G.xf(alongX(G.cyl(7, 7, -1, 1, 24)), M.T(GW + 1, 0, -120)), G.xf(alongX(G.cyl(7, 7, -1, 1, 24)), M.T(-GW - 1, 0, -120)), G.xf(G.cyl(6.5, 6.5, -6, 6, 24), M.T(114, 0, -120)), G.xf(G.cyl(6.5, 6.5, -6, 6, 24), M.T(-50, 0, -120))), color: '--m-shell-2', part: 'kv' }));
 
-  // RF feed inside the gantry: from the rotary joint, up inside the drum, along the arm to the coupler
-  gantry.add(part({ mesh: G.merge(G.box(6, 6, 6, 4, 3, -155), G.box(6, BEAM_Y + 3, 6, 4, (BEAM_Y + 6) / 2 + 1, -155), G.box(6, 6, 98, 4, BEAM_Y + 6, -109), G.box(6, 4, 6, 4, BEAM_Y + 4, -60)), color: '--m-copper', part: 'rf' }));
+  // RF feed inside the gantry: from the rotary joint, up the back of the C, along the arm, and up into
+  // the coupling cell at the middle of the waveguide
+  gantry.add(part({ mesh: G.merge(G.box(3.4, 7.2, 12, 0, 0, -150), G.box(3.4, 101, 7.2, 0, 47.5, -140), G.box(3.4, 7.2, 84, 0, 97, -101.6), G.box(3.4, 8, 7.2, 0, 100, -60)), color: '--m-copper', part: 'rf' }));
 
   // Electron gun
   gantry.add(part({ mesh: alongZ(G.merge(G.cyl(4.5, 4.5, -118, -104), G.cyl(3, 3, -104, -100), G.lathe([[0, -122], [2.4, -122], [4.5, -118]], 24))), color: '--m-steel', part: 'gun', matrix: M.T(0, BEAM_Y, 0) }));
@@ -135,10 +217,10 @@
   // Bending magnet: pole pieces either side of the orbit and the vacuum chamber
   {
     const [cz, cy] = BEND_C;
-    const pole = G.cyl(BEND_R + 6, BEND_R + 6, 1.2, 6, 40);
+    const pole = G.cyl(BEND_R + 3.5, BEND_R + 3.5, 1.2, 5, 40);
     gantry.add(part({ mesh: G.xf(alongX(pole), M.T(0, cy, cz)), color: '--m-magnet', part: 'magnet' }));
     gantry.add(part({ mesh: G.xf(alongX(pole), M.chain(M.T(0, cy, cz), M.S(-1, 1, 1))), color: '--m-magnet', alpha: 0.35, part: 'magnet' }));
-    gantry.add(part({ mesh: G.xf(alongX(G.pipe(BEND_R + 6, BEND_R + 9, -5.5, 5.5, 40)), M.T(0, cy, cz)), color: '--m-coil', part: 'magnet' }));
+    gantry.add(part({ mesh: G.xf(alongX(G.pipe(BEND_R + 3.5, BEND_R + 4.5, -4.5, 4.5, 40)), M.T(0, cy, cz)), color: '--m-coil', part: 'magnet' }));
   }
 
   // Electron path: gun → waveguide → drift → 270° orbit → down to the target
@@ -146,7 +228,7 @@
   ePath.push([0, BEAM_Y, BEND_C[0]]);
   for (let i = 1; i <= 54; i++) { const a = (i / 54) * 3 * H; ePath.push([0, BEND_C[1] - BEND_R * Math.cos(a), BEND_C[0] + BEND_R * Math.sin(a)]); }
   ePath.push([0, SAD, 0]);
-  const eBeam = gantry.add(part({ mesh: G.tube(ePath, 0.35, 8), color: '--s2', glow: 0.55, part: 'magnet' }));
+  const eBeam = gantry.add(part({ mesh: G.tube(ePath, 0.35, 8), color: '--m-ebeam', glow: 0.6, part: 'magnet' }));
   const eLen = [0]; for (let i = 1; i < ePath.length; i++) eLen.push(eLen[i - 1] + Math.hypot(...ePath[i].map((c, k) => c - ePath[i - 1][k])));
   const at = (s) => {
     s = ((s % eLen.at(-1)) + eLen.at(-1)) % eLen.at(-1);
@@ -155,7 +237,7 @@
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   };
   const bunchMesh = sphere(0.9, 10);
-  const bunches = Array.from({ length: 7 }, () => gantry.add(part({ mesh: bunchMesh, color: '--s2', glow: 0.9, part: 'guide' })));
+  const bunches = Array.from({ length: 7 }, () => gantry.add(part({ mesh: bunchMesh, color: '--m-ebeam', glow: 0.9, part: 'guide' })));
 
   /* ---------------- Treatment head internals (gantry frame, along -Y) ---------------- */
   // Target (tungsten button on a copper backing)
@@ -182,29 +264,49 @@
 
   // Collimator assembly (rotates about the beam axis)
   const coll = gantry.add(part({}));
-  shellLathe(coll, [[30, 61.5], [31, 58], [31, 46], [29, 43], [24, 42], [9, 42]], 1.5, 56, { part: 'mlc', clip: gantry });
+  shellLathe(coll, [[35, 75], [35.6, 72], [35.6, 50], [34.4, 46], [31, 43.2], [24, 42], [9, 42]], 1.5, 64, { part: 'mlc', clip: gantry });
+  coll.add(part({ mesh: G.pipe(24.5, 31.5, 41.7, 42.1, 56), color: '--m-shell-2', part: 'mlc', clip: gantry }));
   const jawsNode = coll.add(part({ color: '--m-tungsten', part: 'jaws' }));
   const mlcNode = coll.add(part({ color: '--m-tungsten', part: 'mlc' }));
-  const fieldNode = coll.add(part({ color: '--s1', alpha: 0.26, glow: 0.45, part: 'iso' }));
-  const lightNode = coll.add(part({ color: '--s1', alpha: 0.6, glow: 0.8, lit: false, part: 'iso' }));
+  const fieldNode = coll.add(part({ color: '--m-beam', alpha: 0.26, glow: 0.7, part: 'iso' }));
+  const lightNode = coll.add(part({ color: '--m-beam', alpha: 0.6, glow: 0.8, lit: false, part: 'iso' }));
   // Electron applicator: an open frame that trims the field a few centimetres above the skin
   const applicator = coll.add(part({ mesh: G.merge(G.box(0.6, 33, 15, -7.5, 26.5, 0), G.box(0.6, 33, 15, 7.5, 26.5, 0), G.box(15, 33, 0.6, 0, 26.5, -7.5), G.box(15, 33, 0.6, 0, 26.5, 7.5), G.box(30, 1.5, 30, 0, 42, 0)), color: '--m-shell-2', part: 'jaws', name: 'electron applicator', visible: false }));
-  const beamColor = () => Lab.rgb(state.mode === 'e' ? '--s2' : '--s1').map((c) => c / 255);
+  const beamColor = () => Lab.rgb(state.mode === 'e' ? '--m-ebeam' : '--m-beam').map((c) => c / 255);
   fieldNode.color = beamColor; lightNode.color = beamColor;
+  // The beam's opacity is a theme token: a faint fan reads on white but vanishes on black.
+  const beamAlpha = () => { fieldNode.alpha = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-beam-a')) || 0.26; v.request(); };
+  beamAlpha(); Lab.onTheme(beamAlpha);
 
   // Imagers: MV panel opposite the source, kV tube and kV panel at 90°
   gantry.add(part({ mesh: G.box(43, 3, 43, 0, -50, 0), color: '--m-panel', part: 'epid' }));
-  // kV tube (anode housing and port), kV flat panel, and their support arms
+  // kV tube (anode housing and port) and kV flat panel
   gantry.add(part({ mesh: G.merge(alongX(G.cyl(7, 7, 106, 122, 24)), G.xf(G.cyl(5, 3, 0, 4, 20), M.chain(M.T(102, 0, 0), M.Rz(H)))), color: '--m-steel', part: 'kv' }));
   gantry.add(part({ mesh: G.box(2, 40, 40, -50.5, 0, 0), color: '--m-panel', part: 'kv' }));
-  gantry.add(part({ mesh: G.merge(G.extrude(G.roundPoly(110, -4, 120, 4, [3, 3, 3, 3]), -150, -16), G.extrude(G.roundPoly(-56, -4, -48, 4, [3, 3, 3, 3]), -150, -24)), color: '--m-shell-2', part: 'kv' }));
 
   /* ---------------- Couch (rotates about the vertical axis through the isocentre) ---------------- */
   const couch = room.add(part({}));
-  couch.add(part({ mesh: G.cyl(70, 70, FLOOR, FLOOR + 1, 64), color: '--m-shell-2', part: 'couch' }));
-  couch.add(part({ mesh: G.box(53, 5, 200, 0, -20.5, 60), color: '--m-couch', part: 'couch' }));
-  shellBox(couch, -20, FLOOR + 8, 20, -23, [4, 4, 6, 6], 85, 135, 1.5, null, { part: 'couch', clip: couch });
-  couch.add(part({ mesh: G.box(70, 8, 90, 0, FLOOR + 4, 110), color: '--m-shell-2', part: 'couch' }));
+  couch.add(part({ mesh: G.cyl(70, 70, FLOOR, FLOOR + 0.6, 64), color: '--m-shell-2', part: 'couch', name: 'turntable' }));
+  // carbon-fibre tabletop on a support frame
+  couch.add(part({ mesh: G.xf(G.extrude(G.roundPoly(-40, -26.5, 160, -21, [2, 2, 2, 2]), -26.5, 26.5), SWAP_ZYX), color: '--m-couch', part: 'couch' }));
+  couch.add(part({ mesh: G.merge(G.box(44, 7, 96, 0, -30, 108), G.box(48, 3, 40, 0, -35, 108)), color: '--m-shell', part: 'couch' }));
+  // pedestal: a pleated bellows over a scissor lift
+  {
+    const pleat = [], y0 = FLOOR + 9, y1 = -37, n = 20, h = (y1 - y0) / n;
+    for (let k = 0; k < n; k++) {
+      const a = y0 + k * h;
+      pleat.push(G.xf(G.extrude(G.roundPoly(-25, -134, 25, -82, [5, 5, 5, 5]), a, a + h * 0.55), M.Rx(-H)), G.xf(G.extrude(G.roundPoly(-23.5, -132.5, 23.5, -83.5, [4, 4, 4, 4]), a + h * 0.55, a + h), M.Rx(-H)));
+    }
+    const pl = couch.add(part({ mesh: G.merge(...pleat), color: '--m-shell', part: 'couch', clip: couch }));
+    covers.push({ node: pl, inner: null });
+    const sc = [];
+    [-14, 14].forEach((x) => {
+      sc.push(G.tube([[x, y0 + 2, 88], [x, y1 - 2, 128]], 1.2, 8), G.tube([[x, y0 + 2, 128], [x, y1 - 2, 88]], 1.2, 8));
+    });
+    sc.push(G.xf(alongX(G.cyl(1, 1, -15, 15, 10)), M.T(0, (y0 + y1) / 2, 108)));
+    couch.add(part({ mesh: G.merge(...sc), color: '--s2', part: 'couch', name: 'scissor lift' }));
+  }
+  couch.add(part({ mesh: G.extrude(G.roundPoly(-34, -150, 34, -74, [8, 8, 8, 8]), FLOOR + 0.6, FLOOR + 9), matrix: M.Rx(-H), color: '--m-shell-2', part: 'couch' }));
   // Phantom patient: an elliptical water cylinder
   couch.add(part({ mesh: G.xf(alongZ(G.cyl(16, 16, -45, 45, 40)), M.chain(M.T(0, -6, 10), M.S(1, 0.75, 1))), color: '--m-phantom', alpha: 0.32, part: 'couch', name: 'phantom' }));
 
@@ -309,17 +411,17 @@
   /* ---------------- Parts, steps and hotspots ---------------- */
   // Anchor points for each part, in the frame of the node that carries it.
   const ANCHOR = {
-    rf: [room, [38, 52, -195]], guide: [gantry, [0, BEAM_Y + 10, -55]],
-    magnet: [gantry, [0, BEND_C[1] + BEND_R + 4, BEND_C[0]]], target: [gantry, [0, SAD + 2, 0]], filter: [gantry, [3, 89, 0]],
+    rf: [room, [KL.x, KL.lid + 30, KL.z]], guide: [gantry, [0, BEAM_Y, -55]],
+    magnet: [gantry, [0, BEND_C[1] + BEND_R + 3, BEND_C[0]]], target: [gantry, [0, SAD + 2, 0]], filter: [gantry, [3, 89, 0]],
     chamber: [gantry, [5.4, 84.5, 0]], jaws: [coll, [0, JAW_Y.top + 2, 14]], iso: [room, [0, 0, 0]],
   };
-  const HOME = { target: [10, 30, -50], distance: 560, yaw: 0.85, pitch: 0.28 };
+  const HOME = { target: [10, 20, -60], distance: 640, yaw: 0.85, pitch: 0.24 };
   // The tour follows the beam. Each step highlights some parts and flies to one of them.
   const STEPS = [
     { parts: null },
-    { parts: ['rf', 'modulator'], at: 'rf', dist: 330, yaw: 0.9, pitch: 0.2 },
-    { parts: ['gun', 'guide'], at: 'guide', dist: 200, yaw: 1.25, pitch: 0.22 },
-    { parts: ['magnet'], at: 'magnet', dist: 110, yaw: -1.5, pitch: 0.1 },
+    { parts: ['rf', 'modulator'], at: 'rf', dist: 400, yaw: 2.2, pitch: 0.16 },
+    { parts: ['gun', 'guide'], at: 'guide', dist: 190, yaw: 1.3, pitch: 0.12 },
+    { parts: ['magnet'], at: 'magnet', dist: 90, yaw: -1.5, pitch: 0.1 },
     { parts: ['target'], at: 'target', dist: 45, yaw: 0.9, pitch: 0.25 },
     { parts: ['filter'], at: 'filter', dist: 45, yaw: 0.9, pitch: 0.3 },
     { parts: ['chamber'], at: 'chamber', dist: 48, yaw: 0.9, pitch: 0.35 },

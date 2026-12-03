@@ -11,7 +11,8 @@
 <link rel="stylesheet" href="../../assets/css/site.css">
 <style>
 /* Model 1 identity: a machine-room console. Cool white with a teal accent, Archivo at narrow width
-   for labels, JetBrains Mono for data. Material tokens (--m-*) color the 3D model and the widgets. */
+   for labels, JetBrains Mono for data. Material tokens (--m-*) color the 3D model and the widgets. The covers stay white in both themes,
+   as on the real machine; --m-beam-a is the beam's opacity, higher in dark mode so it reads on black. */
 :root {
   --paper: #EFF1EE; --paper-2: #E3E7E4; --paper-3: #F8F9F7;
   --grid: #D8DED9; --rule: #BCC6C0;
@@ -21,6 +22,8 @@
   --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #B5703A; --m-tungsten: #5F666E; --m-steel: #99A3AA;
   --m-magnet: #2C6E8C; --m-coil: #B0832E; --m-chamber: #C2A64A; --m-rf: #8B7A5E; --m-panel: #39434C;
   --m-couch: #2A2E33; --m-phantom: #8DB3C4; --m-shell-in: #BFC4C3;
+  --m-trim: #CDB892; --m-oil: #8E8A5C; --m-ceramic: #ECE6D8; --m-sf6: #5E8C6A;
+  --m-beam: #2445A8; --m-ebeam: #B86200; --m-beam-a: .26;
   --glass: rgba(248, 249, 247, .9);
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -34,9 +37,9 @@
     --ink: #E2E8E6; --ink-2: #AEBAB8; --ink-3: #7F8C8A;
     --accent: #6CC4CC; --signal: #E0A04A; --tertiary: #DD6FA8;
     --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
-    --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
+    --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
     --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-    --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #2C3335;
+    --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78;
     --glass: rgba(25, 32, 34, .9);
   }
 }
@@ -47,9 +50,9 @@
   --ink: #E2E8E6; --ink-2: #AEBAB8; --ink-3: #7F8C8A;
   --accent: #6CC4CC; --signal: #E0A04A; --tertiary: #DD6FA8;
   --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
-  --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
+  --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
   --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-  --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #2C3335;
+  --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78;
   --glass: rgba(25, 32, 34, .9);
 }
 
@@ -186,13 +189,13 @@ dialog form { text-align: right; margin-top: 12px; }
       <li><b>Numbers</b> in the model jump to that step</li>
       <li><b>Machine</b> panel: rotate the gantry, shape the field, cut the covers open, switch to electrons</li>
     </ul>
-    <p class="note">Geometry is approximate and copies no single manufacturer.</p>
+    <p class="note">Shaped after a Varian TrueBeam from photographs. Dimensions are estimates.</p>
     <footer><span></span><button type="button" class="primary" data-next>Start at the RF source →</button></footer>
   </section>
 
   <section class="panel card" data-card="1" aria-labelledby="c1" hidden>
     <header><span class="n">1</span><h2 id="c1">RF power</h2></header>
-    <p class="blurb">A klystron in the stand sends 2856 MHz microwave pulses into the gantry. Each copper cell resonates at a frequency set by its radius.</p>
+    <p class="blurb">In the stand, a klystron with its gun in an oil tank amplifies a 2856 MHz drive to 5.5 MW pulses, from a 127 kV, 92 A beam. Each copper cell in the waveguide resonates at a frequency set by its radius.</p>
     <div class="eq">\( f = \dfrac{2.405\,c}{2\pi R} \qquad \Delta W = q E_0\, g\, T \)</div>
     <figure class="widget" id="fig-cavity">
       <div class="controls">
@@ -396,7 +399,8 @@ dialog form { text-align: right; margin-top: 12px; }
 <dialog id="sources" aria-labelledby="src-h">
   <h2 id="src-h">How this model is built</h2>
   <ul>
-    <li>Geometry follows the common C-arm layout and is approximate. It copies no single manufacturer.</li>
+    <li>The covers are shaped after a Varian TrueBeam from published photographs: the C-shaped gantry, the round head, the kV and MV imager arms and the bellows couch. No drawings were used and every dimension is an estimate. The gantry is sized to clear the floor at 180°.</li>
+    <li>The RF chain follows Varian's layout: a solenoid-focused klystron standing on the modulator's pulse-transformer oil tank, collector up, with an ion pump, a ceramic output window, a circulator and load, SF6-filled WR-284 waveguide and a rotary joint on the gantry axis. Its proportions and ratings come from a 5.5 MW S-band medical klystron datasheet.</li>
     <li>Each widget computes the physics it shows, simplified as its note says.</li>
     <li>MLC: 60 leaf pairs, 40 central at 5 mm and 20 outer at 10 mm at the isocentre (Varian Millennium).</li>
   </ul>
@@ -404,6 +408,8 @@ dialog form { text-align: right; margin-top: 12px; }
   <ol class="sources">
     <li>Podgorsak, E. B. (2005). Treatment machines for external beam radiotherapy. Ch. 5 in <em>Radiation Oncology Physics: A Handbook for Teachers and Students</em>. IAEA.</li>
     <li>Karzmark, C. J., Nunan, C. S. &amp; Tanabe, E. (1993). <em>Medical Electron Accelerators</em>. McGraw-Hill.</li>
+    <li>Stellant Systems (2025). L5822 S-band linear accelerator klystron: datasheet and outline drawing.</li>
+    <li>Neylon, J. UCLA medical physics board review: beam-line components, with figures from the Varian TrueBeam technical reference guide.</li>
     <li>Varian, R. H. &amp; Varian, S. F. (1939). A high frequency oscillator and amplifier. <em>J. Appl. Phys.</em> 10; Hansen, W. W. (1938). A type of electrical resonator. <em>J. Appl. Phys.</em> 9.</li>
     <li>Wangler, T. P. (2008). <em>RF Linear Accelerators</em>, 2nd ed. Wiley-VCH.</li>
     <li>Knapp, E. A., Knapp, B. C. &amp; Potter, J. M. (1968). Standing wave high energy linear accelerator structures. <em>Rev. Sci. Instrum.</em> 39; Vaguine, V. A. (1977). Standing wave high gradient accelerator structure. <em>IEEE Trans. Nucl. Sci.</em> NS-24.</li>
