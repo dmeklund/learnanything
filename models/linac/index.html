@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beamline · A medical linear accelerator</title>
+<meta name="description" content="An interactive 3D model of a medical linear accelerator. Follow the beam from the RF source to the isocentre, with a live physics widget at each step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+/* Model 1 identity: a machine-room console. Cool white with a teal accent, Archivo at narrow width
+   for labels, JetBrains Mono for data. Material tokens (--m-*) color the 3D model and the widgets. */
+:root {
+  --paper: #EFF1EE; --paper-2: #E3E7E4; --paper-3: #F8F9F7;
+  --grid: #D8DED9; --rule: #BCC6C0;
+  --ink: #141A1C; --ink-2: #3B4648; --ink-3: #5E6A6C;
+  --accent: #0D6670; --signal: #9A5600; --tertiary: #A3336F;
+  --accent-wash: rgba(13, 102, 112, .08); --signal-wash: rgba(154, 86, 0, .1);
+  --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #B5703A; --m-tungsten: #5F666E; --m-steel: #99A3AA;
+  --m-magnet: #2C6E8C; --m-coil: #B0832E; --m-chamber: #C2A64A; --m-rf: #8B7A5E; --m-panel: #39434C;
+  --m-couch: #2A2E33; --m-phantom: #8DB3C4;
+  --glass: rgba(248, 249, 247, .9);
+  --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #121718; --paper-2: #192022; --paper-3: #1F2729;
+    --grid: #222B2D; --rule: #33403F;
+    --ink: #E2E8E6; --ink-2: #AEBAB8; --ink-3: #7F8C8A;
+    --accent: #6CC4CC; --signal: #E0A04A; --tertiary: #DD6FA8;
+    --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
+    --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
+    --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
+    --m-couch: #3C4248; --m-phantom: #7FA6B8;
+    --glass: rgba(25, 32, 34, .9);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121718; --paper-2: #192022; --paper-3: #1F2729;
+  --grid: #222B2D; --rule: #33403F;
+  --ink: #E2E8E6; --ink-2: #AEBAB8; --ink-3: #7F8C8A;
+  --accent: #6CC4CC; --signal: #E0A04A; --tertiary: #DD6FA8;
+  --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
+  --m-shell: #5A6064; --m-shell-2: #3E4549; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
+  --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
+  --m-couch: #3C4248; --m-phantom: #7FA6B8;
+  --glass: rgba(25, 32, 34, .9);
+}
+
+/* One screen, no page scroll */
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--paper); }
+.appbar { position: fixed; inset: 0 0 auto 0; height: 48px; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 0 16px;
+  border-bottom: 1px solid var(--rule); background: var(--glass); backdrop-filter: blur(6px); }
+.appbar .brand { font: 600 var(--t-sm)/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.appbar .brand b { color: var(--accent); font-weight: 600; }
+.appbar .where { font: 400 var(--t-xs)/1.2 var(--f-mono); color: var(--ink-3); text-decoration: none; }
+.appbar .where:hover { color: var(--accent); }
+.appbar h1 { margin-left: auto; font: 800 1.15rem/1 var(--f-display); font-stretch: 70%; letter-spacing: .04em; text-transform: uppercase; }
+.appbar h1 i { font-style: normal; color: var(--accent); }
+.appbar button { padding: 6px 10px; font-size: var(--t-xs); }
+
+.app { position: fixed; inset: 48px 0 0 0; }
+.stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 45% 40%, var(--paper-3), var(--paper-2) 80%); }
+.stage canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.stage canvas:active { cursor: grabbing; }
+.stage canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.hotspots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hotspot { position: absolute; left: 0; top: 0; pointer-events: auto; width: 26px; height: 26px; padding: 0; border-radius: 50%;
+  font: 600 12px/1 var(--f-mono); background: var(--ink); color: var(--paper); border: 2px solid var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+.hotspot:hover, .hotspot.on { background: var(--accent); }
+.model-help { position: absolute; left: 50%; transform: translateX(-50%); bottom: 10px; font: 400 var(--t-xs)/1.4 var(--f-mono); color: var(--ink-3); pointer-events: none; white-space: nowrap; }
+.model-fallback { position: absolute; inset: 40% 0 auto; text-align: center; color: var(--ink-2); }
+
+/* Panels float over the stage */
+.panel { position: absolute; z-index: 5; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 4px 18px rgba(0,0,0,.08); }
+
+/* Beam-path steps */
+.steps { top: 14px; left: 14px; padding: 8px; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.steps button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px 6px 6px; border: 0; background: transparent; text-align: left; font: 500 var(--t-xs)/1.2 var(--f-mono); color: var(--ink-2); }
+.steps button .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); font-size: 11px; color: var(--ink-2); flex: none; }
+.steps button:hover { color: var(--ink); }
+.steps button[aria-current="step"] { color: var(--ink); background: var(--accent-wash); }
+.steps button[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+/* Step card */
+.card { top: 14px; right: 14px; width: min(390px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow-y: auto; padding: 14px 16px 12px; display: grid; gap: 10px; }
+.card > header { display: flex; align-items: center; gap: 10px; }
+.card > header .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 12px/1 var(--f-mono); flex: none; }
+.card > header h2 { font: 700 1.35rem/1.05 var(--f-display); font-stretch: 80%; }
+.card .blurb { font: 400 var(--t-sm)/1.45 var(--f-body); color: var(--ink-2); }
+.card .eq { font-size: var(--t-sm); color: var(--ink); overflow-x: auto; overflow-y: hidden; }
+.card .note { font: 400 11px/1.4 var(--f-mono); color: var(--ink-3); }
+.card .widget { margin: 0; display: grid; gap: 8px; }
+.card .widget canvas { width: 100%; display: block; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 2px; }
+.card .controls { gap: 8px 14px; }
+.card .ctl { min-width: 110px; flex: 1 1 120px; }
+.card .readouts { font-size: var(--t-xs); gap: 2px 14px; }
+.card > footer { display: flex; justify-content: space-between; gap: 8px; padding-top: 2px; }
+.card > footer button { font-size: var(--t-xs); }
+.card .hint { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font: 400 var(--t-xs)/1.4 var(--f-mono); color: var(--ink-2); }
+.card .hint b { color: var(--ink); font-weight: 500; }
+.chip { font-size: var(--t-xs); padding: 5px 7px; }
+b.warn { color: var(--s2); }
+
+/* Machine controls */
+.machine { left: 14px; bottom: 14px; width: min(640px, calc(100% - 432px)); padding: 8px 12px; }
+.machine > button.toggle { font-size: var(--t-xs); border: 0; background: transparent; padding: 4px 0; color: var(--ink-2); }
+.machine > button.toggle::before { content: "▾ "; }
+.machine[data-open="false"] > button.toggle::before { content: "▸ "; }
+.machine[data-open="false"] .machine-body { display: none; }
+.machine-body { display: grid; gap: 8px; padding-top: 4px; }
+.machine .controls { gap: 6px 16px; }
+.machine .ctl { min-width: 100px; flex: 1 1 110px; }
+.machine .readouts { font-size: var(--t-xs); }
+
+dialog { max-width: min(680px, calc(100% - 32px)); max-height: calc(100% - 64px); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); color: var(--ink); padding: 20px 24px; }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog h2 { font: 700 1.3rem/1.1 var(--f-display); font-stretch: 80%; margin-bottom: 10px; }
+dialog ul { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 4px; font-size: var(--t-sm); color: var(--ink-2); }
+dialog .sources { font-size: var(--t-xs); }
+dialog form { text-align: right; margin-top: 12px; }
+
+@media (max-width: 860px) {
+  .appbar h1 { display: none; }
+  .steps { top: 8px; left: 8px; right: 8px; padding: 4px; overflow-x: auto; }
+  .steps ol { display: flex; gap: 2px; width: max-content; }
+  .steps button { padding: 4px; }
+  .steps button .t { display: none; }
+  .steps button[aria-current="step"] .t { display: inline; }
+  .card { top: auto; bottom: 8px; right: 8px; left: 8px; width: auto; max-height: 50%; }
+  .machine { left: 8px; right: 8px; width: auto; top: 52px; bottom: auto; max-height: calc(50% - 70px); overflow-y: auto; }
+  .model-help { display: none; }
+}
+</style>
+<script>
+  window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' }, options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'svg', 'canvas'] } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+</head>
+<body>
+
+<header class="appbar">
+  <a class="brand" href="../../index.html">deklund<b>.com</b></a>
+  <a class="where" href="../index.html">Model 1 · Medical linear accelerator</a>
+  <h1>Beam<i>line</i></h1>
+  <button type="button" id="open-sources">Sources</button>
+</header>
+
+<main class="app" id="fig-model">
+  <div class="stage">
+    <canvas tabindex="0" role="img" aria-label="Three-dimensional model of a medical linear accelerator: gantry stand and drum, waveguide, bending magnet, treatment head, imaging panels, and the couch with a phantom. Drag to turn the view."></canvas>
+    <div class="hotspots"></div>
+    <p class="model-help">Drag to turn · shift-drag to pan · ctrl + scroll or pinch to zoom · ← → steps</p>
+    <p class="model-fallback" hidden>This model needs WebGL, which this browser has turned off.</p>
+  </div>
+
+  <!-- Beam path -->
+  <nav class="panel steps" aria-label="Beam path">
+    <ol>
+      <li><button type="button" data-step="0"><span class="n">0</span><span class="t" data-step-title>The machine</span></button></li>
+      <li><button type="button" data-step="1"><span class="n">1</span><span class="t" data-step-title>RF power</span></button></li>
+      <li><button type="button" data-step="2"><span class="n">2</span><span class="t" data-step-title>Waveguide</span></button></li>
+      <li><button type="button" data-step="3"><span class="n">3</span><span class="t" data-step-title>Bending magnet</span></button></li>
+      <li><button type="button" data-step="4"><span class="n">4</span><span class="t" data-step-title>X-ray target</span></button></li>
+      <li><button type="button" data-step="5"><span class="n">5</span><span class="t" data-step-title>Flattening filter</span></button></li>
+      <li><button type="button" data-step="6"><span class="n">6</span><span class="t" data-step-title>Monitor chamber</span></button></li>
+      <li><button type="button" data-step="7"><span class="n">7</span><span class="t" data-step-title>Jaws and MLC</span></button></li>
+      <li><button type="button" data-step="8"><span class="n">8</span><span class="t" data-step-title>Isocentre</span></button></li>
+    </ol>
+  </nav>
+
+  <!-- Step cards -->
+  <section class="panel card" data-card="0" aria-labelledby="c0">
+    <header><span class="n">0</span><h2 id="c0">The machine</h2></header>
+    <p class="blurb">A linac accelerates electrons to millions of volts, turns them into X-rays, and shapes the beam to a tumor from any angle. Follow the numbered steps along the beam.</p>
+    <ul class="hint">
+      <li><b>Drag</b> to turn, <b>shift-drag</b> to pan, <b>ctrl + scroll</b> to zoom</li>
+      <li><b>Numbers</b> in the model jump to that step</li>
+      <li><b>Machine</b> panel: rotate the gantry, shape the field, switch to electrons</li>
+    </ul>
+    <p class="note">Geometry is approximate and copies no single manufacturer.</p>
+    <footer><span></span><button type="button" class="primary" data-next>Start at the RF source →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="1" aria-labelledby="c1" hidden>
+    <header><span class="n">1</span><h2 id="c1">RF power</h2></header>
+    <p class="blurb">A klystron in the stand sends 2856 MHz microwave pulses into the gantry. Each copper cell resonates at a frequency set by its radius.</p>
+    <div class="eq">\( f = \dfrac{2.405\,c}{2\pi R} \qquad \Delta W = q E_0\, g\, T \)</div>
+    <figure class="widget" id="fig-cavity">
+      <div class="controls">
+        <div class="ctl"><label for="cav-r">Radius <output>4.02 cm</output></label><input type="range" id="cav-r" min="2" max="6" step="0.001" value="4.017"></div>
+        <div class="ctl"><label for="cav-g">Gap <output>2.5 cm</output></label><input type="range" id="cav-g" min="0.5" max="8" step="0.1" value="2.5"></div>
+        <div class="ctl"><label for="cav-t">Electron <output>1.0 MeV</output></label><input type="range" id="cav-t" min="-1.6" max="0.8" step="0.01" value="0"></div>
+        <div class="ctl"><span class="lab">Field</span><div class="btns"><button type="button" id="cav-play" aria-pressed="false">Oscillate</button></div></div>
+      </div>
+      <canvas role="img" aria-label="Section through a pillbox cavity with axial electric field arrows and an electron on the axis"></canvas>
+      <canvas role="img" aria-label="Transit-time factor against transit time in RF periods"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Slow the electron to 50 keV: a 2.5 cm gap stops helping. That is why the first cells are short.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="2" aria-labelledby="c2" hidden>
+    <header><span class="n">2</span><h2 id="c2">Waveguide</h2></header>
+    <p class="blurb">Electrons from the gun surf the microwave crest down a chain of cells. Short buncher cells let slow electrons catch the wave.</p>
+    <div class="eq">\( \dfrac{dW}{dz} = qE_0\cos\varphi \qquad \dfrac{d\varphi}{dz} = \dfrac{2\pi}{\lambda}\Big(\dfrac{1}{\beta}-\dfrac{1}{\beta_w}\Big) \)</div>
+    <figure class="widget" id="fig-wave">
+      <div class="controls">
+        <div class="ctl"><span class="lab">Cells</span><div class="chips"><button class="chip" type="button" data-wv="buncher" aria-pressed="true">With buncher</button><button class="chip" type="button" data-wv="uniform" aria-pressed="false">Uniform</button></div></div>
+        <div class="ctl"><label for="wv-e">Field <output>15 MV/m</output></label><input type="range" id="wv-e" min="5" max="25" step="1" value="15"></div>
+        <div class="ctl"><label for="wv-w">Injection <output>25 keV</output></label><input type="range" id="wv-w" min="10" max="80" step="1" value="25"></div>
+        <div class="ctl"><label for="wv-l">Length <output>0.60 m</output></label><input type="range" id="wv-l" min="0.2" max="1.2" step="0.05" value="0.6"></div>
+      </div>
+      <canvas role="img" aria-label="Kinetic energy against distance for 48 electrons"></canvas>
+      <canvas role="img" aria-label="Phase behind the wave crest against distance"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">48 electrons, longitudinal motion only. Blue ones end in the main bunch.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="3" aria-labelledby="c3" hidden>
+    <header><span class="n">3</span><h2 id="c3">Bending magnet</h2></header>
+    <p class="blurb">The magnet turns the beam down onto the target. A 270° turn with a field gradient at its middle lands every energy on the same spot.</p>
+    <div class="eq">\( B\rho = \dfrac{p}{q} \qquad x'' + \dfrac{1-n}{\rho^2}\,x = \dfrac{\delta}{\rho} \)</div>
+    <figure class="widget" id="fig-bend">
+      <div class="controls">
+        <div class="ctl"><span class="lab">Magnet</span><div class="chips">
+          <button class="chip" type="button" data-bend="90" aria-pressed="false">90°</button>
+          <button class="chip" type="button" data-bend="270u" aria-pressed="false">270° plain</button>
+          <button class="chip" type="button" data-bend="270a" aria-pressed="true">270° achromat</button>
+        </div></div>
+        <div class="ctl"><label for="bd-s">Spread <output>±3.0%</output></label><input type="range" id="bd-s" min="0.5" max="6" step="0.5" value="3"></div>
+        <div class="ctl"><label for="bd-t">Energy <output>6 MeV</output></label><input type="range" id="bd-t" min="4" max="22" step="1" value="6"></div>
+        <div class="ctl"><label for="bd-b">Field <output>0.50 T</output></label><input type="range" id="bd-b" min="0.2" max="1.5" step="0.05" value="0.5"></div>
+      </div>
+      <canvas role="img" aria-label="Electron trajectories of five momenta through the bending magnet to the target"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Linear optics, one plane. After Enge's 1968 patent for a uniform 270° field with gradient shims.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="4" aria-labelledby="c4" hidden>
+    <header><span class="n">4</span><h2 id="c4">X-ray target</h2></header>
+    <p class="blurb">Electrons braking in tungsten emit bremsstrahlung. At megavolt energies it is thrown forward in a narrow cone, so the X-rays exit the far side.</p>
+    <div class="eq">\( \dfrac{dP}{d\Omega} \propto \dfrac{\sin^2\theta}{(1-\beta\cos\theta)^5} \)</div>
+    <figure class="widget" id="fig-lobe">
+      <div class="controls">
+        <div class="ctl"><label for="lb-e">Electron energy <output>6.0 MeV</output></label><input type="range" id="lb-e" min="-2" max="1.398" step="0.01" value="0.778"></div>
+      </div>
+      <canvas role="img" aria-label="Polar plot of bremsstrahlung intensity against angle"></canvas>
+      <canvas role="img" aria-label="Angle of peak emission against electron energy"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Sommerfeld's single-electron formula. A thick target widens the cone by scattering.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="5" aria-labelledby="c5" hidden>
+    <header><span class="n">5</span><h2 id="c5">Flattening filter</h2></header>
+    <p class="blurb">A metal cone absorbs the bright centre of the beam so the field is flat. The cost is dose rate; FFF modes take it out.</p>
+    <div class="eq">\( t(r) = \dfrac{1}{\mu}\ln\dfrac{\Phi(r)}{\Phi(R)} \)</div>
+    <figure class="widget" id="fig-flat">
+      <div class="controls">
+        <div class="ctl"><span class="lab">Beam</span><div class="chips">
+          <button class="chip" type="button" data-flat-beam="6" aria-pressed="true">6 MV</button>
+          <button class="chip" type="button" data-flat-beam="10" aria-pressed="false">10 MV</button>
+          <button class="chip" type="button" data-flat-beam="18" aria-pressed="false">18 MV</button>
+        </div></div>
+        <div class="ctl"><span class="lab">Material</span><div class="chips">
+          <button class="chip" type="button" data-flat-mat="steel" aria-pressed="true">Steel</button>
+          <button class="chip" type="button" data-flat-mat="copper" aria-pressed="false">Copper</button>
+          <button class="chip" type="button" data-flat-mat="tungsten" aria-pressed="false">Tungsten</button>
+        </div></div>
+        <div class="ctl"><label for="fl-r">Flat out to <output>20 cm</output></label><input type="range" id="fl-r" min="5" max="22" step="1" value="20"></div>
+      </div>
+      <canvas role="img" aria-label="Cross-section of the computed flattening filter"></canvas>
+      <canvas role="img" aria-label="Beam profile at the isocentre with and without the filter"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Illustrative unflattened profiles; approximate NIST attenuation at one energy per beam.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="6" aria-labelledby="c6" hidden>
+    <header><span class="n">6</span><h2 id="c6">Monitor chamber</h2></header>
+    <p class="blurb">Two sealed ion chambers count monitor units and stop the beam. Split plates see the beam drift, and a servo steers it back.</p>
+    <figure class="widget" id="fig-monitor">
+      <div class="controls">
+        <div class="ctl"><label for="mo-d">Beam drift <output>+1.5 mm</output></label><input type="range" id="mo-d" min="-3" max="3" step="0.1" value="1.5"></div>
+        <div class="ctl"><span class="lab">Servo</span><div class="btns"><button type="button" id="mo-servo" aria-pressed="false">Steering</button></div></div>
+      </div>
+      <canvas role="img" aria-label="Chamber plate split into halves with the beam spot, and two monitor-unit counters"></canvas>
+      <div class="controls">
+        <div class="btns"><button type="button" class="primary" id="mo-go">Deliver 100 MU</button><button type="button" id="mo-fail" aria-pressed="false">Fail channel 1</button></div>
+      </div>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Beam width and backup margin are illustrative.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="7" aria-labelledby="c7" hidden>
+    <header><span class="n">7</span><h2 id="c7">Jaws and MLC</h2></header>
+    <p class="blurb">Tungsten jaws set a rectangle. 120 motorized leaves, 5 mm wide at the isocentre, cut it to the target's outline in steps.</p>
+    <figure class="widget" id="fig-mlc">
+      <div class="controls">
+        <div class="ctl"><span class="lab">Leaf width</span><div class="chips">
+          <button class="chip" type="button" data-leaf="0.25" aria-pressed="false">2.5 mm</button>
+          <button class="chip" type="button" data-leaf="0.5" aria-pressed="true">5 mm</button>
+          <button class="chip" type="button" data-leaf="1" aria-pressed="false">10 mm</button>
+        </div></div>
+        <div class="ctl"><span class="lab">Leaf tips</span><div class="chips">
+          <button class="chip" type="button" data-rule="out" aria-pressed="false">Outside</button>
+          <button class="chip" type="button" data-rule="mid" aria-pressed="true">Halfway</button>
+          <button class="chip" type="button" data-rule="in" aria-pressed="false">Inside</button>
+        </div></div>
+        <div class="ctl"><label for="ml-a">Collimator <output>0°</output></label><input type="range" id="ml-a" min="0" max="90" step="1" value="0"></div>
+      </div>
+      <canvas role="img" aria-label="Beam's-eye view of leaves closing on a target outline; missed target in amber, excess field in blue"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Amber: target missed. Blue: field outside the target. Illustrative target.</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
+  </section>
+
+  <section class="panel card" data-card="8" aria-labelledby="c8" hidden>
+    <header><span class="n">8</span><h2 id="c8">Isocentre</h2></header>
+    <p class="blurb">Every beam aims through one point 100 cm from the source. The Winston–Lutz test images a small ball from four angles to measure the error.</p>
+    <div class="eq">\( b_x = \tfrac{1}{2}(\Delta u_{0} - \Delta u_{180}) \qquad c = -\tfrac{1}{2}(\Delta u_{0} + \Delta u_{180}) \)</div>
+    <figure class="widget" id="fig-wl">
+      <div class="controls">
+        <div class="ctl"><label for="wl-x">Ball x <output>+0.6 mm</output></label><input type="range" id="wl-x" min="-2" max="2" step="0.1" value="0.6"></div>
+        <div class="ctl"><label for="wl-y">Ball y <output>−0.4 mm</output></label><input type="range" id="wl-y" min="-2" max="2" step="0.1" value="-0.4"></div>
+        <div class="ctl"><label for="wl-z">Ball z <output>+0.3 mm</output></label><input type="range" id="wl-z" min="-2" max="2" step="0.1" value="0.3"></div>
+        <div class="ctl"><label for="wl-c">Beam offset <output>0.5 mm</output></label><input type="range" id="wl-c" min="0" max="1.5" step="0.1" value="0.5"></div>
+        <div class="ctl"><label for="wl-s">Sag <output>0.4 mm</output></label><input type="range" id="wl-s" min="0" max="1.5" step="0.1" value="0.4"></div>
+      </div>
+      <canvas role="img" aria-label="Four portal images at gantry 0, 90, 180 and 270 degrees with a square field and a ball shadow"></canvas>
+      <div class="readouts"></div>
+    </figure>
+    <p class="note">Arrows drawn 5× life size. Tolerance for stereotactic work: 1 mm (AAPM TG-142).</p>
+    <footer><button type="button" data-prev>← Back</button><button type="button" data-first>Back to start</button></footer>
+  </section>
+
+  <!-- Machine controls -->
+  <div class="panel machine" data-open="true">
+    <button type="button" class="toggle" aria-expanded="true" aria-controls="machine-body">Machine</button>
+    <div class="machine-body" id="machine-body">
+      <div class="controls">
+        <div class="ctl"><label for="m-gantry">Gantry <output>0°</output></label><input type="range" id="m-gantry" min="-180" max="180" step="1" value="0"></div>
+        <div class="ctl"><label for="m-coll">Collimator <output>0°</output></label><input type="range" id="m-coll" min="-90" max="90" step="1" value="0"></div>
+        <div class="ctl"><label for="m-couch">Couch <output>0°</output></label><input type="range" id="m-couch" min="-90" max="90" step="1" value="0"></div>
+        <div class="ctl"><label for="m-fx">Field X <output>12 cm</output></label><input type="range" id="m-fx" min="2" max="40" step="1" value="12"></div>
+        <div class="ctl"><label for="m-fy">Field Y <output>12 cm</output></label><input type="range" id="m-fy" min="2" max="40" step="1" value="12"></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><span class="lab">Beam</span><div class="chips">
+          <button class="chip" type="button" data-mode="x" aria-pressed="true">X-rays</button>
+          <button class="chip" type="button" data-mode="e" aria-pressed="false">Electrons</button>
+        </div></div>
+        <div class="ctl"><span class="lab">MLC</span><div class="chips">
+          <button class="chip" type="button" data-shape="open" aria-pressed="false">Open</button>
+          <button class="chip" type="button" data-shape="circle" aria-pressed="true">Circle</button>
+          <button class="chip" type="button" data-shape="cshape" aria-pressed="false">Horseshoe</button>
+          <button class="chip" type="button" data-shape="offaxis" aria-pressed="false">Off-axis</button>
+        </div></div>
+        <div class="ctl"><span class="lab">Covers</span><div class="chips">
+          <button class="chip" type="button" data-covers="on" aria-pressed="false">On</button>
+          <button class="chip" type="button" data-covers="ghost" aria-pressed="true">Ghost</button>
+          <button class="chip" type="button" data-covers="off" aria-pressed="false">Off</button>
+        </div></div>
+        <div class="ctl"><span class="lab">View</span><div class="btns">
+          <button type="button" id="m-beam" aria-pressed="true">Beam</button>
+          <button type="button" id="m-arc" aria-pressed="false">Arc</button>
+          <button type="button" id="m-reset">Reset</button>
+        </div></div>
+      </div>
+      <div class="readouts"><span>source to isocentre <b>100 cm</b></span><span>field at isocentre <b id="m-area">–</b></span></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="sources" aria-labelledby="src-h">
+  <h2 id="src-h">How this model is built</h2>
+  <ul>
+    <li>Geometry follows the common C-arm layout and is approximate. It copies no single manufacturer.</li>
+    <li>Each widget computes the physics it shows, simplified as its note says.</li>
+    <li>MLC: 60 leaf pairs, 40 central at 5 mm and 20 outer at 10 mm at the isocentre (Varian Millennium).</li>
+  </ul>
+  <h2>Sources</h2>
+  <ol class="sources">
+    <li>Podgorsak, E. B. (2005). Treatment machines for external beam radiotherapy. Ch. 5 in <em>Radiation Oncology Physics: A Handbook for Teachers and Students</em>. IAEA.</li>
+    <li>Karzmark, C. J., Nunan, C. S. &amp; Tanabe, E. (1993). <em>Medical Electron Accelerators</em>. McGraw-Hill.</li>
+    <li>Varian, R. H. &amp; Varian, S. F. (1939). A high frequency oscillator and amplifier. <em>J. Appl. Phys.</em> 10; Hansen, W. W. (1938). A type of electrical resonator. <em>J. Appl. Phys.</em> 9.</li>
+    <li>Wangler, T. P. (2008). <em>RF Linear Accelerators</em>, 2nd ed. Wiley-VCH.</li>
+    <li>Knapp, E. A., Knapp, B. C. &amp; Potter, J. M. (1968). Standing wave high energy linear accelerator structures. <em>Rev. Sci. Instrum.</em> 39; Vaguine, V. A. (1977). Standing wave high gradient accelerator structure. <em>IEEE Trans. Nucl. Sci.</em> NS-24.</li>
+    <li>Enge, H. A. (1968). US Patent 3,379,911: adjustable 270° non-dispersive magnetic beam bender. Filed 1965.</li>
+    <li>Sommerfeld, A. (1909). <em>Physikalische Zeitschrift</em> 10; Podgorsak, E. B. (2010). <em>Radiation Physics for Medical Physicists</em>, 2nd ed. Springer.</li>
+    <li>Hubbell, J. H. &amp; Seltzer, S. M. (1995). NIST X-ray mass attenuation coefficients, NISTIR 5632; Georg, D., Knöös, T. &amp; McClean, B. (2011). Flattening filter free photon beams. <em>Med. Phys.</em> 38.</li>
+    <li>Solberg, T. D. (2002). Treatment delivery systems 2: field shaping. AAPM Annual Meeting.</li>
+    <li>Lutz, W., Winston, K. R. &amp; Maleki, N. (1988). A system for stereotactic radiosurgery with a linear accelerator. <em>Int. J. Radiat. Oncol. Biol. Phys.</em> 14; Klein, E. E. et al. (2009). AAPM TG-142. <em>Med. Phys.</em> 36.</li>
+  </ol>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog>
+
+<script src="../../assets/js/lab.js"></script>
+<script src="../../assets/js/view3d.js"></script>
+<script src="js/plot.js"></script>
+<script src="js/model.js"></script>
+<script src="js/rf.js"></script>
+<script src="js/transport.js"></script>
+<script src="js/monitor.js"></script>
+<script src="js/field.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

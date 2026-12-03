@@ -23,6 +23,18 @@ The site deploys to Cloudflare (Workers static assets, configured in `wrangler.j
 4. Add a `.volume` link to the right category section (Math, Physics, Biology, Medtech, History, or Policy; add a new category when none fits) of `knowledge/index.html` (links are `../modules/<slug>/index.html`), numbered with the next Roman numeral, with a short subject line in `.sub`.
 5. Update the module table in README.md, mark the topic `[x]` in TODO.md, and remove it from the "Next up" list at the bottom of `knowledge/index.html` (that list mirrors the unchecked TODO items). Update the volume count and "Most recent" line on the home page card, and the count on the About page.
 
+## Adding a model
+
+Models are different from modules. A model page is a single full-screen app built around the 3D model: no long prose and no page scrolling (`html, body { overflow: hidden }`). Explanation lives in small interactive pieces, not paragraphs. See `models/linac/` for the pattern:
+
+- A fixed app bar (brand, `a.where` linking to `../index.html`, title, a Sources button that opens a `<dialog>` with the sources and a note on what is approximate).
+- The WebGL stage fills the rest of the screen. Build it with `assets/js/view3d.js` (load it after `lab.js`): mesh primitives (`box`, `cyl`, `pipe`, `lathe`, `tube`, `prism`, `lines`), a scene graph of nodes with a `part` id for highlighting (one id or several), an orbit camera, and `cam.shift` to centre the subject in the space the panels leave free. Color meshes with CSS tokens only; give each model `--m-*` material tokens in its `<style>` block, in all three light/dark blocks. Fall back to a message when WebGL is unavailable.
+- A numbered step rail that follows how the instrument works. Each step flies the camera to its part, highlights it, and opens a floating card: a title, one or two sentences, at most one line of math, a live widget that computes the real mechanism, and a one-line note on anything illustrative. Numbered hotspots in the 3D view open the same steps.
+- A collapsible machine panel for operating the instrument (rotations, modes, settings).
+- On phones the rail becomes a strip, the card a bottom sheet, and the machine panel starts collapsed.
+
+Widgets in hidden cards must skip drawing until shown (check `root.offsetParent`) and redraw on resize. List the model on `models/index.html` (numbered 1, 2, …), mark it `[x]` under Models in TODO.md and remove it from that page's Next up list, update the home page Models card, and add it to the README's Models table.
+
 ## Writing a figure
 
 Markup pattern:

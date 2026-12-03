@@ -14,3 +14,11 @@
 [ ] The Histories by Herodotus (include story of Hippocleides)
 [ ] Eastern Europe behind the Iron Curtain
 [ ] Numerical analysis
+
+
+Models
+[x] Medical linac
+[ ] Flow cytometer
+[ ] NGS sequencer
+[ ] Digital PCR
+[ ] Confocal microscope

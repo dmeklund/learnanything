@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
+<style>
+.shelf .volume { grid-template-columns: 64px minmax(0, 1fr); }
+.shelf .volume .sub { display: block; margin-top: 4px; font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.next { display: grid; gap: 12px; }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; }
+.queue li { padding: 12px 0; border-top: 1px dotted var(--rule); font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); }
+.queue li:last-child { border-bottom: 1px dotted var(--rule); }
+</style>
 </head>
 <body>
 <header class="masthead">
@@ -22,9 +30,19 @@
     <h1>Models</h1>
     <p>Detailed 3D models of interesting pieces of equipment, built to be turned over, taken apart, and understood.</p>
   </div>
-  <section class="empty-shelf" aria-label="Published models">
-    <p class="label">Nothing on the bench yet</p>
-    <p>The first model is in preparation. Each one will get its own page here.</p>
+  <section class="shelf" aria-label="Published models">
+    <a class="volume" href="linac/index.html">
+      <span class="no">1</span>
+      <div>
+        <h2>Beamline</h2>
+        <span class="sub">Medical linear accelerator</span>
+        <p>A C-arm radiotherapy linac you can turn, open and run. Follow the beam in eight steps, from the RF source to the isocentre, each with a live physics widget: cavity resonance, electron bunching, the 270° achromatic magnet, bremsstrahlung, flattening-filter design, dose monitoring, MLC shaping, and the Winston–Lutz test. Switch between X-ray and electron modes.</p>
+      </div>
+    </a>
+  </section>
+  <section class="next" aria-labelledby="next-models">
+    <h2 class="label" id="next-models">Next up</h2>
+    <ol class="queue"><li>Flow cytometer</li><li>NGS sequencer</li><li>Digital PCR</li><li>Confocal microscope</li></ol>
   </section>
 </main>
 
