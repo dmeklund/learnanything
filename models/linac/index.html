@@ -24,6 +24,7 @@
   --m-couch: #2A2E33; --m-phantom: #8DB3C4; --m-shell-in: #BFC4C3;
   --m-trim: #CDB892; --m-oil: #8E8A5C; --m-ceramic: #ECE6D8; --m-sf6: #5E8C6A;
   --m-beam: #2445A8; --m-ebeam: #B86200; --m-beam-a: .26;
+  --m-tungsten-2: #8A9199;
   --glass: rgba(248, 249, 247, .9);
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --f-body: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -39,7 +40,7 @@
     --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
     --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
     --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-    --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78;
+    --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78; --m-tungsten-2: #9AA1A9;
     --glass: rgba(25, 32, 34, .9);
   }
 }
@@ -52,7 +53,7 @@
   --accent-wash: rgba(108, 196, 204, .1); --signal-wash: rgba(224, 160, 74, .12);
   --m-shell: #E9E8E3; --m-shell-2: #B7BDBF; --m-copper: #C98A55; --m-tungsten: #868D95; --m-steel: #8F99A0;
   --m-magnet: #4C93B5; --m-coil: #C99A45; --m-chamber: #C9B05A; --m-rf: #9C8B6E; --m-panel: #59646E;
-  --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78;
+  --m-couch: #3C4248; --m-phantom: #7FA6B8; --m-shell-in: #BFC4C3; --m-trim: #CDB892; --m-oil: #6F6B45; --m-ceramic: #CFC8B8; --m-sf6: #5F8F6C; --m-beam: #9CC2FF; --m-ebeam: #FFB04A; --m-beam-a: .78; --m-tungsten-2: #9AA1A9;
   --glass: rgba(25, 32, 34, .9);
 }
 
@@ -328,12 +329,12 @@ dialog form { text-align: right; margin-top: 12px; }
           <button class="chip" type="button" data-rule="mid" aria-pressed="true">Halfway</button>
           <button class="chip" type="button" data-rule="in" aria-pressed="false">Inside</button>
         </div></div>
-        <div class="ctl"><label for="ml-a">Collimator <output>0°</output></label><input type="range" id="ml-a" min="0" max="90" step="1" value="0"></div>
+        <div class="ctl"><label for="ml-a">Collimator <output>0°</output></label><input type="range" id="ml-a" min="-90" max="90" step="1" value="0"></div>
       </div>
       <canvas role="img" aria-label="Beam's-eye view of leaves closing on a target outline; missed target in amber, excess field in blue"></canvas>
       <div class="readouts"></div>
     </figure>
-    <p class="note">Amber: target missed. Blue: field outside the target. Illustrative target.</p>
+    <p class="note">Amber: target missed. Blue: field outside the target. Illustrative target. The 3D leaves and collimator follow this widget, and the jaws close to the opening.</p>
     <footer><button type="button" data-prev>← Back</button><button type="button" class="primary" data-next>Next →</button></footer>
   </section>
 
@@ -402,7 +403,7 @@ dialog form { text-align: right; margin-top: 12px; }
     <li>The covers are shaped after a Varian TrueBeam from published photographs: the C-shaped gantry, the round head, the kV and MV imager arms and the bellows couch. No drawings were used and every dimension is an estimate. The gantry is sized to clear the floor at 180°.</li>
     <li>The RF chain follows Varian's layout: a solenoid-focused klystron standing on the modulator's pulse-transformer oil tank, collector up, with an ion pump, a ceramic output window, a circulator and load, SF6-filled WR-284 waveguide and a rotary joint on the gantry axis. Its proportions and ratings come from a 5.5 MW S-band medical klystron datasheet.</li>
     <li>Each widget computes the physics it shows, simplified as its note says.</li>
-    <li>MLC: 60 leaf pairs, 40 central at 5 mm and 20 outer at 10 mm at the isocentre (Varian Millennium).</li>
+    <li>MLC: 60 leaf pairs, 40 central at 5 mm and 20 outer at 10 mm at the isocentre (Varian Millennium), below the X and Y jaws. Leaves have rounded ends and source-focused sides, and sit on a carriage for each bank. The jaws swing on arcs about the source so their faces follow the field edge. Heights and thicknesses are approximate. On the Jaws and MLC step the leaves and collimator angle copy that card's widget.</li>
   </ul>
   <h2>Sources</h2>
   <ol class="sources">

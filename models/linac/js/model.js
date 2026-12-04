@@ -18,13 +18,19 @@
   const SAD = 100, FLOOR = -130;
   const BEAM_Y = 108, BEND_R = 5, BEND_C = [5, BEAM_Y + BEND_R]; // bending-magnet orbit centre (z, y)
   const WG = { z0: -100, z1: -8, cell: 5.25 };                     // accelerating waveguide along z
-  const JAW_Y = { top: 72, bot: 64 }, JAW_X = { top: 63, bot: 55 }; // upper (Y) and lower (X) jaws
-  const MLC = { top: 54, bot: 48 };
+  // Collimation in a Varian head, as distances from the source: upper (Y) jaws 28.0–35.8 cm, lower (X)
+  // jaws 36.7–44.5 cm, both 7.8 cm of tungsten; MLC leaves 6.9 cm tall, centred about 51 cm from the source,
+  // below the jaws. Leaf ends are rounded (8 cm radius) so the penumbra stays the same across the field.
+  const JAW_Y = { top: 72, bot: 64.2 }, JAW_X = { top: 63.3, bot: 55.5 };
+  const MLC = { top: 52.5, bot: 45.6 }, LEAF = { len: 16, tip: 8 };
   const dist = (y) => SAD - y;                                     // distance from source
 
-  /* MLC leaf pairs at isocentre: 10 × 1 cm, 40 × 0.5 cm, 10 × 1 cm (60 pairs, 40 cm). */
+  /* MLC leaf pairs at isocentre (Millennium 120): 10 × 1 cm, 40 × 0.5 cm, 10 × 1 cm (60 pairs, 40 cm). */
   const PAIRS = [];
   { let z = -20; for (let i = 0; i < 60; i++) { const w = i < 10 || i >= 50 ? 1 : 0.5; PAIRS.push([z, z + w]); z += w; } }
+  // On the "Jaws and MLC" step the leaves follow that card's widget: its leaf width over its 14 cm view,
+  // standard leaves beyond. mlcLink holds the widget's latest leaves, collimator angle and target.
+  let mlcLink = null, current = 0;
 
   const state = { gantry: 0, coll: 0, couch: 0, fx: 10, fy: 10, shape: 'circle', covers: 'cut', cut: 85, beam: true, mode: 'x', k: 0 };
 
@@ -264,14 +270,33 @@
 
   // Collimator assembly (rotates about the beam axis)
   const coll = gantry.add(part({}));
-  shellLathe(coll, [[35, 75], [35.6, 72], [35.6, 50], [34.4, 46], [31, 43.2], [24, 42], [9, 42]], 1.5, 64, { part: 'mlc', clip: gantry });
-  coll.add(part({ mesh: G.pipe(24.5, 31.5, 41.7, 42.1, 56), color: '--m-shell-2', part: 'mlc', clip: gantry }));
-  const jawsNode = coll.add(part({ color: '--m-tungsten', part: 'jaws' }));
+  shellLathe(coll, [[35, 75], [35.6, 72], [35.6, 50], [34.4, 46], [31, 43.2], [24, 42], [17, 42]], 1.5, 64, { part: 'collcover', clip: gantry });
+  coll.add(part({ mesh: G.pipe(24.5, 31.5, 41.7, 42.1, 56), color: '--m-shell-2', part: 'collcover', clip: gantry }));
+  // Jaws: four tungsten blocks with flat faces. Each swings on an arc about the source, so its face
+  // always lies along the edge ray of the field. A steel carrier on the back of each block takes the drive.
+  const jaw = (axis, sgn) => {
+    const J = axis === 'x' ? JAW_X : JAW_Y, W = 12, L = axis === 'x' ? 13 : 12;
+    // built closed: face on the central axis, block running outward along +u, then turned so u is x or z
+    const blk = G.prism([[0, J.top], [sgn * W, J.top], [sgn * W, J.bot], [0, J.bot]], -L, L);
+    const car = G.prism([[sgn * W, J.top + 0.6], [sgn * (W + 2.2), J.top + 0.6], [sgn * (W + 2.2), J.bot + 1], [sgn * W, J.bot + 1]], -L - 1, L + 1);
+    const turn = axis === 'x' ? M.id() : SWAP_ZYX;   // the Y jaws: swap x and z
+    const n = coll.add(part({ part: 'jaws' }));
+    n.add(part({ mesh: G.xf(blk, turn), color: '--m-tungsten', part: 'jaws' }));
+    n.add(part({ mesh: G.xf(car, turn), color: '--m-steel', part: 'jaws' }));
+    n.axis = axis; n.sgn = sgn;
+    return n;
+  };
+  const jaws = { x1: jaw('x', -1), x2: jaw('x', 1), y1: jaw('z', -1), y2: jaw('z', 1) };
+  // Leaves alternate between two tungsten tones so single leaves read; the carriages hold each bank.
   const mlcNode = coll.add(part({ color: '--m-tungsten', part: 'mlc' }));
+  const mlcNode2 = coll.add(part({ color: '--m-tungsten-2', part: 'mlc' }));
+  const carriageNode = coll.add(part({ color: '--m-steel', part: 'mlc' }));
+  const motorNode = coll.add(part({ color: '--m-panel', part: 'mlc' }));
   const fieldNode = coll.add(part({ color: '--m-beam', alpha: 0.26, glow: 0.7, part: 'iso' }));
   const lightNode = coll.add(part({ color: '--m-beam', alpha: 0.6, glow: 0.8, lit: false, part: 'iso' }));
   // Electron applicator: an open frame that trims the field a few centimetres above the skin
   const applicator = coll.add(part({ mesh: G.merge(G.box(0.6, 33, 15, -7.5, 26.5, 0), G.box(0.6, 33, 15, 7.5, 26.5, 0), G.box(15, 33, 0.6, 0, 26.5, -7.5), G.box(15, 33, 0.6, 0, 26.5, 7.5), G.box(30, 1.5, 30, 0, 42, 0)), color: '--m-shell-2', part: 'jaws', name: 'electron applicator', visible: false }));
+  const targetNode = gantry.add(part({ color: '--ink', lit: false, part: 'iso', name: 'target outline', visible: false }));
   const beamColor = () => Lab.rgb(state.mode === 'e' ? '--m-ebeam' : '--m-beam').map((c) => c / 255);
   fieldNode.color = beamColor; lightNode.color = beamColor;
   // The beam's opacity is a theme token: a faint fan reads on white but vanishes on black.
@@ -311,76 +336,112 @@
   couch.add(part({ mesh: G.xf(alongZ(G.cyl(16, 16, -45, 45, 40)), M.chain(M.T(0, -6, 10), M.S(1, 0.75, 1))), color: '--m-phantom', alpha: 0.32, part: 'couch', name: 'phantom' }));
 
   /* ---------------- Variable geometry: jaws, MLC, beam ---------------- */
-  // MLC leaf tips at the isocentre plane for each pair, [left, right].
-  // Photon mode follows the field and MLC settings; electron mode opens the jaws to 20 cm and parks the leaves.
-  const eff = () => (state.mode === 'e' ? { X: 10, Y: 10, shape: 'open' } : { X: state.fx / 2, Y: state.fy / 2, shape: state.shape });
-  function aperture() {
-    const { X, Y, shape } = eff(), park = -X - 0.5;
-    return PAIRS.map(([z0, z1]) => {
-      const zc = (z0 + z1) / 2;
-      if (zc < -Y || zc > Y) return [park, park];
+  const linked = () => current === 7 && mlcLink && state.mode === 'x';
+  // Leaf pairs and their tips at the isocentre plane: { z0, z1, a, b } in the collimator frame
+  // (x along leaf travel, z across the leaves), with the jaw settings { x1, x2, y1, y2 }.
+  // Photon mode follows the field and MLC settings; electron mode opens the jaws to 20 cm and parks the
+  // leaves; on the MLC step the leaves copy the widget and the jaws track the opening.
+  function plan() {
+    if (linked()) {
+      // widget leaf frame: u along travel = x here; v across = -z here
+      const L = mlcLink.leaves, open = L.filter((l) => l.R !== null);
+      const pairs = [];
+      L.forEach((l) => pairs.push({ z0: -l.v1, z1: -l.v0, a: l.R === null ? null : l.L, b: l.R }));
+      const span = L.length ? Math.max(...L.map((l) => l.v1)) : 0;
+      for (let z = span; z < 20 - 1e-9;) { const w = z < 10 ? 0.5 : 1; pairs.push({ z0: z, z1: z + w, a: null, b: null }, { z0: -z - w, z1: -z, a: null, b: null }); z += w; }
+      pairs.sort((p, q) => p.z0 - q.z0);
+      const J = open.length
+        ? { x1: Math.min(...open.map((l) => l.L)), x2: Math.max(...open.map((l) => l.R)), y1: Math.min(...open.map((l) => -l.v1)), y2: Math.max(...open.map((l) => -l.v0)) }
+        : { x1: -0.5, x2: 0.5, y1: -0.5, y2: 0.5 };
+      pairs.forEach((p) => { if (p.a === null) { p.a = p.b = J.x1 - 0.5; } });
+      return { pairs, J };
+    }
+    const e = state.mode === 'e', X = e ? 10 : state.fx / 2, Y = e ? 10 : state.fy / 2, shape = e ? 'open' : state.shape, park = -X - 0.5;
+    const pairs = PAIRS.map(([z0, z1]) => {
+      const zc = (z0 + z1) / 2, P = (a, b) => ({ z0, z1, a, b });
+      if (zc < -Y || zc > Y) return P(park, park);
       let a, b;
       switch (shape) {
         case 'open': a = -X; b = X; break;
-        case 'circle': { const R = Math.min(X, Y, 6); if (Math.abs(zc) >= R) return [park, park]; const h = Math.sqrt(R * R - zc * zc); a = -h; b = h; break; }
+        case 'circle': { const R = Math.min(X, Y, 6); if (Math.abs(zc) >= R) return P(park, park); const h = Math.sqrt(R * R - zc * zc); a = -h; b = h; break; }
         case 'cshape': {
           // A horseshoe: outer radius 7, inner 3.5, opening toward +x. Each pair can only open one gap,
           // so it spans the whole horseshoe at that row (the MLC cannot follow the notch).
-          const Ro = Math.min(7, X, Y), Ri = 3.5; if (Math.abs(zc) >= Ro) return [park, park];
+          const Ro = Math.min(7, X, Y), Ri = 3.5; if (Math.abs(zc) >= Ro) return P(park, park);
           const ho = Math.sqrt(Ro * Ro - zc * zc);
           a = -ho; b = Math.abs(zc) < Ri ? -Math.sqrt(Ri * Ri - zc * zc) : ho; break;
         }
-        case 'offaxis': { if (zc < -2 || zc > 3) return [park, park]; a = 1; b = Math.min(X, 6); break; }
+        case 'offaxis': { if (zc < -2 || zc > 3) return P(park, park); a = 1; b = Math.min(X, 6); break; }
       }
       a = Math.max(a, -X); b = Math.min(b, X);
-      return b > a ? [a, b] : [park, park];
+      return b > a ? P(a, b) : P(park, park);
     });
+    return { pairs, J: { x1: -X, x2: X, y1: -Y, y2: Y } };
+  }
+  // One leaf: a side profile with a rounded end, extruded across its width, with the side faces turned
+  // to point at the source (z grows with distance from the source).
+  const yc = (MLC.top + MLC.bot) / 2, hh = (MLC.top - MLC.bot) / 2, sM = dist(yc) / SAD;
+  function leaf(tip, side, z0, z1) {
+    const prof = [];
+    for (let k = 0; k <= 8; k++) {
+      const y = MLC.bot + (k / 8) * 2 * hh, dy = y - yc;
+      prof.push([tip + side * (LEAF.tip - Math.sqrt(LEAF.tip * LEAF.tip - dy * dy)), y]);
+    }
+    const back = tip + side * LEAF.len;
+    const poly = side < 0 ? [[back, MLC.bot], ...prof, [back, MLC.top]] : [[back, MLC.top], ...prof.reverse(), [back, MLC.bot]];
+    const m = G.extrude(poly, z0, z1);
+    for (let i = 0; i < m.p.length; i += 3) m.p[i + 2] *= dist(m.p[i + 1]) / dist(yc);
+    return m;
   }
   function rebuild() {
-    const { X, Y } = eff();
-    // Jaws with faces on the diverging ray
-    const jx = (e, s) => { const t = JAW_X.top, b = JAW_X.bot; const xi = e * dist(t) / SAD, xb = e * dist(b) / SAD; return G.prism([[xi, t], [xi + s * 14, t], [xb + s * 14, b], [xb, b]], -13, 13); };
-    const swap = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1];
-    const jy = (e, s) => { const t = JAW_Y.top, b = JAW_Y.bot; const zi = e * dist(t) / SAD, zb = e * dist(b) / SAD; return G.xf(G.prism([[zi, t], [zi + s * 14, t], [zb + s * 14, b], [zb, b]], -12, 12), swap); };
-    jawsNode.setMesh(G.merge(jx(-X, -1), jx(X, 1), jy(-Y, -1), jy(Y, 1)));
-    // MLC leaves
-    const ap = aperture(), sM = dist((MLC.top + MLC.bot) / 2) / SAD, yc = (MLC.top + MLC.bot) / 2, hh = MLC.top - MLC.bot;
-    const leaves = [];
-    PAIRS.forEach(([z0, z1], i) => {
-      const [a, b] = ap[i], d = (z1 - z0) * sM - 0.04, zc = ((z0 + z1) / 2) * sM;
-      leaves.push(G.box(16, hh, d, a * sM - 8, yc, zc), G.box(16, hh, d, b * sM + 8, yc, zc));
+    const { pairs, J } = plan();
+    // Jaws: turn each block about the source so its face meets the field edge at the isocentre
+    const about = (R) => M.chain(M.T(0, SAD, 0), R, M.T(0, -SAD, 0));
+    jaws.x1.matrix = about(M.Rz(Math.atan(J.x1 / SAD))); jaws.x2.matrix = about(M.Rz(Math.atan(J.x2 / SAD)));
+    jaws.y1.matrix = about(M.Rx(-Math.atan(J.y1 / SAD))); jaws.y2.matrix = about(M.Rx(-Math.atan(J.y2 / SAD)));
+    // Leaves, in two tones, and a carriage behind each bank
+    const A = [], B = []; let backL = Infinity, backR = -Infinity;
+    pairs.forEach((p, i) => {
+      const z0 = p.z0 * sM + 0.02, z1 = p.z1 * sM - 0.02, ta = p.a * sM, tb = p.b * sM;
+      (i % 2 ? A : B).push(leaf(ta, -1, z0, z1), leaf(tb, 1, z0, z1));
+      backL = Math.min(backL, ta - LEAF.len); backR = Math.max(backR, tb + LEAF.len);
     });
-    mlcNode.setMesh(G.merge(...leaves));
-    // Beam: one thin pyramid per open leaf pair, from the source to 40 cm past the isocentre
+    mlcNode.setMesh(G.merge(...A)); mlcNode2.setMesh(G.merge(...B));
+    const zs = 20 * sM + 0.6;
+    carriageNode.setMesh(G.merge(G.box(3, 2 * hh + 1, 2 * zs, backL - 1.5, yc, 0), G.box(3, 2 * hh + 1, 2 * zs, backR + 1.5, yc, 0), G.box(backR - backL + 6, 0.8, 0.8, (backL + backR) / 2, MLC.top + 0.4, zs), G.box(backR - backL + 6, 0.8, 0.8, (backL + backR) / 2, MLC.top + 0.4, -zs)));
+    motorNode.setMesh(G.merge(G.box(4, 2 * hh - 1, 2 * zs - 2, backL - 5, yc, 0), G.box(4, 2 * hh - 1, 2 * zs - 2, backR + 5, yc, 0)));
+    // Beam: one thin pyramid per open leaf pair, clipped by the jaws, from the source to 40 cm past the isocentre
     const src = [0, SAD, 0], faces = G.lines([]); faces.lines = false;
     const light = { p: [], n: [] };
     const tri = (m, a, b, c) => { m.p.push(...a, ...b, ...c); m.n.push(0, 1, 0, 0, 1, 0, 0, 1, 0); };
     if (state.mode === 'e') {
       // 10 x 10 cm electron field from the scattering foil, stopping a few centimetres into the phantom
       const far = (SAD - 2) / SAD, P = (x, z) => [x * far, 2, z * far], h = 5;
-      const A = P(-h, -h), B = P(h, -h), C = P(h, h), D = P(-h, h);
-      tri(faces, src, A, B); tri(faces, src, B, C); tri(faces, src, C, D); tri(faces, src, D, A);
+      const PA = P(-h, -h), PB = P(h, -h), PC = P(h, h), PD = P(-h, h);
+      tri(faces, src, PA, PB); tri(faces, src, PB, PC); tri(faces, src, PC, PD); tri(faces, src, PD, PA);
       tri(light, [-h, 0.05, -h], [h, 0.05, -h], [h, 0.05, h]); tri(light, [-h, 0.05, -h], [h, 0.05, h], [-h, 0.05, h]);
       fieldNode.setMesh(faces); lightNode.setMesh(light);
       out.area.textContent = '100 cm²'; v.request(); return;
     }
-    const far = 1.4;
-    ap.forEach(([a, b], i) => {
-      if (b <= a) return;
-      let [z0, z1] = PAIRS[i]; z0 = Math.max(z0, -Y); z1 = Math.min(z1, Y); if (z1 <= z0) return;
+    const far = 1.4, ap = pairs.map((p) => {
+      const a = Math.max(p.a, J.x1), b = Math.min(p.b, J.x2), z0 = Math.max(p.z0, J.y1), z1 = Math.min(p.z1, J.y2);
+      return b > a && z1 > z0 ? { a, b, z0, z1 } : null;
+    });
+    let area = 0;
+    ap.forEach((q, i) => {
+      if (!q) return;
+      const { a, b, z0, z1 } = q;
+      area += (b - a) * (z1 - z0);
       const P = (x, z) => [x * far, SAD - SAD * far, z * far];
-      const A = P(a, z0), B = P(b, z0), C = P(b, z1), D = P(a, z1);
-      tri(faces, src, A, D); tri(faces, src, B, C);
-      const prev = ap[i - 1], next = ap[i + 1];
-      if (!prev || prev[1] <= prev[0] || z0 === -Y) tri(faces, src, A, B);
-      if (!next || next[1] <= next[0] || z1 === Y) tri(faces, src, D, C);
+      const PA = P(a, z0), PB = P(b, z0), PC = P(b, z1), PD = P(a, z1);
+      tri(faces, src, PA, PD); tri(faces, src, PB, PC);
+      if (!ap[i - 1]) tri(faces, src, PA, PB);
+      if (!ap[i + 1]) tri(faces, src, PD, PC);
       const Q = (x, z) => [x, 0.05, z];
       tri(light, Q(a, z0), Q(b, z0), Q(b, z1)); tri(light, Q(a, z0), Q(b, z1), Q(a, z1));
     });
     fieldNode.setMesh(faces.p.length ? faces : null);
     lightNode.setMesh(light.p.length ? light : null);
-    // readouts
-    let area = 0; ap.forEach(([a, b], i) => { if (b > a) { const [z0, z1] = PAIRS[i]; area += (b - a) * (Math.min(z1, Y) - Math.max(z0, -Y)); } });
     out.area.textContent = area.toFixed(0) + ' cm²';
     v.request();
   }
@@ -413,7 +474,7 @@
   const ANCHOR = {
     rf: [room, [KL.x, KL.lid + 30, KL.z]], guide: [gantry, [0, BEAM_Y, -55]],
     magnet: [gantry, [0, BEND_C[1] + BEND_R + 3, BEND_C[0]]], target: [gantry, [0, SAD + 2, 0]], filter: [gantry, [3, 89, 0]],
-    chamber: [gantry, [5.4, 84.5, 0]], jaws: [coll, [0, JAW_Y.top + 2, 14]], iso: [room, [0, 0, 0]],
+    chamber: [gantry, [5.4, 84.5, 0]], jaws: [coll, [0, MLC.bot - 1, 11]], iso: [room, [0, 0, 0]],
   };
   const HOME = { target: [10, 20, -60], distance: 640, yaw: 0.85, pitch: 0.24 };
   // The tour follows the beam. Each step highlights some parts and flies to one of them.
@@ -425,7 +486,7 @@
     { parts: ['target'], at: 'target', dist: 45, yaw: 0.9, pitch: 0.25 },
     { parts: ['filter'], at: 'filter', dist: 45, yaw: 0.9, pitch: 0.3 },
     { parts: ['chamber'], at: 'chamber', dist: 48, yaw: 0.9, pitch: 0.35 },
-    { parts: ['primary', 'jaws', 'mlc'], at: 'jaws', dist: 170, yaw: 0.7, pitch: -0.12 },
+    { parts: ['primary', 'jaws', 'mlc'], at: 'jaws', dist: 150, yaw: 0.55, pitch: -0.8 },
     { parts: ['iso', 'couch', 'epid', 'kv'], at: 'iso', dist: 360, yaw: 0.6, pitch: 0.3 },
   ];
   const titles = Lab.$$('[data-step-title]').map((e) => e.textContent);
@@ -437,9 +498,10 @@
     dots.appendChild(st.btn);
   });
   const world = (id) => { const [n, p] = ANCHOR[id]; return M.apply(n.world || M.id(), p).slice(0, 3); };
-  let current = 0;
   function go(i, quiet) {
-    current = i; const st = STEPS[i];
+    const was = current; current = i; const st = STEPS[i];
+    targetNode.visible = i === 7;
+    if ((was === 7) !== (i === 7)) { pose(); rebuild(); }
     v.setHighlight(st.parts);
     STEPS.forEach((s2, j) => s2.btn && s2.btn.classList.toggle('on', j === i));
     if (st.at) v.fly({ target: world(st.at), distance: st.dist, yaw: st.yaw, pitch: st.pitch });
@@ -454,13 +516,26 @@
       st.btn.hidden = false; st.btn.style.transform = `translate(${s2[0]}px, ${s2[1]}px) translate(-50%, -50%)`;
     });
   });
+  // The machine panel and the MLC card share one collimator angle: moving either slider moves the other.
+  function setRange(sel, x) {
+    const el = Lab.$(sel, root);
+    if (!el || parseFloat(el.value) === x) return;
+    el.value = x; el.dispatchEvent(new Event('input'));
+  }
+  // The MLC card's widget publishes its leaves, collimator angle and target outline.
+  root.addEventListener('linac:mlc', (e) => {
+    mlcLink = e.detail;
+    setRange('#m-coll', mlcLink.ang);
+    targetNode.setMesh(G.lines(mlcLink.outline.map((p, i, a) => { const q = a[(i + 1) % a.length]; return [[p[0], 0.15, -p[1]], [q[0], 0.15, -q[1]]]; })));
+    if (current === 7) { pose(); rebuild(); }
+  });
   window.LinacModel = { go, steps: STEPS.length, get step() { return current; }, setShift(x, y) { v.cam.shift = [x, y]; v.request(); } };
 
   /* ---------------- Controls ---------------- */
   const out = { area: Lab.$('#m-area', root) };
   const deg = (x) => x.toFixed(0) + '°';
   Lab.slider(Lab.$('#m-gantry', root), deg, (x) => { state.gantry = x; pose(); });
-  Lab.slider(Lab.$('#m-coll', root), deg, (x) => { state.coll = x; pose(); });
+  Lab.slider(Lab.$('#m-coll', root), deg, (x) => { state.coll = x; setRange('#ml-a', x); pose(); });
   Lab.slider(Lab.$('#m-couch', root), deg, (x) => { state.couch = x; pose(); });
   Lab.slider(Lab.$('#m-fx', root), (x) => x.toFixed(0) + ' cm', (x) => { state.fx = x; rebuild(); });
   Lab.slider(Lab.$('#m-fy', root), (x) => x.toFixed(0) + ' cm', (x) => { state.fy = x; rebuild(); });

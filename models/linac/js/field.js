@@ -81,12 +81,16 @@
     const ca = cell * cell;
     ro.innerHTML = `<span>target <b>${(tA * ca).toFixed(1)} cm²</b></span><span>field <b>${(fA * ca).toFixed(1)} cm²</b></span><span>target missed <b>${((100 * miss) / tA).toFixed(1)}%</b></span><span>field outside target <b>${((100 * extra) / Math.max(1, fA)).toFixed(1)}%</b></span><span>field ÷ target <b>${(fA / tA).toFixed(2)}</b></span>`;
   }
-  const group = (attr, key, conv) => { const bs = Lab.$$(`[${attr}]`, root); bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((c) => c.setAttribute('aria-pressed', c === b)); s[key] = conv(b.getAttribute(attr)); draw(); })); };
+  // Tell the 3D model, which copies these leaves and this collimator angle while this step is open.
+  const outline = Array.from({ length: 120 }, (_, i) => { const th = (i / 120) * 2 * Math.PI, r = rTarget(th); return [C0[0] + r * Math.cos(th), C0[1] + r * Math.sin(th)]; });
+  const publish = () => root.dispatchEvent(new CustomEvent('linac:mlc', { bubbles: true, detail: { w: s.w, ang: s.ang, leaves: leaves(), outline } }));
+  const update = () => { draw(); publish(); };
+  const group = (attr, key, conv) => { const bs = Lab.$$(`[${attr}]`, root); bs.forEach((b) => b.addEventListener('click', () => { bs.forEach((c) => c.setAttribute('aria-pressed', c === b)); s[key] = conv(b.getAttribute(attr)); update(); })); };
   group('data-leaf', 'w', Number);
   group('data-rule', 'rule', String);
-  Lab.slider(Lab.$('#ml-a', root), (x) => x.toFixed(0) + '°', (x) => { s.ang = x; if (ready) draw(); });
+  Lab.slider(Lab.$('#ml-a', root), (x) => x.toFixed(0) + '°', (x) => { s.ang = x; if (ready) update(); });
   ready = true;
-  draw();
+  update();
   Lab.onTheme(draw);
   Lab.onResize(cv, draw);
 })();
