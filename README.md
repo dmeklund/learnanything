@@ -1,6 +1,6 @@
 # deklund.com
 
-David Eklund's personal website. It has three sections: a knowledge base of long-form, interactive notes on subjects he is interested in, written as volumes (`knowledge/`); Models, for detailed 3D models of interesting pieces of equipment, each on its own page with the physics of the machine (`models/`); and About (`about/`). The home page (`index.html`) introduces the site and links to each section. Each volume covers one subject in depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser. The knowledge base page groups the volumes by category and lists the topics queued in `TODO.md`.
+David Eklund's personal website. It has three sections: a knowledge base of long-form, interactive notes on subjects he is interested in, written as volumes (`knowledge/`); Models, for detailed 3D models of interesting pieces of equipment, each on its own page with the physics of the machine (`models/`); and About (`about/`). The home page (`index.html`) introduces the site, draws the knowledge base as an animated graph of categories and volumes, and links to each section. Each volume covers one subject in depth: prose, the mathematics written out, charts, and hands-on figures you can run in the browser. The knowledge base page groups the volumes by category and lists the topics queued in `TODO.md`.
 
 ## Modules
 
@@ -57,7 +57,7 @@ Every push to `main` redeploys the site. The custom domain is attached under the
 ## Project layout
 
 ```
-index.html                  Home: introduction and links to the three sections
+index.html                  Home: introduction, the interests graph, and links to the three sections
 404.html                    Not-found page served by the host for missing URLs
 wrangler.jsonc              Cloudflare config: serve dist/ as static assets
 knowledge/index.html        Knowledge base: the shelf of volumes by category, and the Next up queue
@@ -67,6 +67,7 @@ assets/
   css/site.css              Shared design system (tokens, layout, figure components)
   js/lab.js                 Shared figure toolkit (canvas, theme colors, sliders, charts, chapter rail)
   js/view3d.js              Small WebGL renderer for the Models section (mesh primitives incl. rounded extrusions, scene graph, orbit camera, section cutaways, theme colors)
+  js/interests.js           Home page only: the interests graph (glyphs for each category and volume, force layout, hover and click-through; the glyph animation classes are defined in site.css)
 models/
   linac/
     index.html              Model 1 app: full-screen stage, step rail, step cards, machine panel, sources dialog; --m-* material tokens
