@@ -1,6 +1,6 @@
 # Yugoslavia maps
 
-Builds `modules/yugoslavia/js/maps-data.js`, the boundary data behind the Volume XVI hero map and Fig. 3.1.
+Builds `modules/yugoslavia/js/maps-data.js`, the boundary data behind the Brotherhood and Unity hero map and Fig. 3.1.
 
 Sources:
 - [OpenHistoricalMap](https://www.openhistoricalmap.org/) boundary relations (CC0), one per state per period, fetched through its Overpass API.

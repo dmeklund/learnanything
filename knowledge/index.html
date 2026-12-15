@@ -17,12 +17,12 @@
 @media (max-width: 760px) { .category-head { position: static; } }
 .category-head h2 { font: 400 clamp(2.2rem, 4.4vw, 3.4rem)/1 var(--f-display); letter-spacing: -.01em; }
 .category-head p { margin-top: 10px; font-size: var(--t-sm); color: var(--ink-2); max-width: 30ch; }
-.category .volume { grid-template-columns: 64px minmax(0, 1fr); }
+.category .volume { grid-template-columns: minmax(0, 1fr); }
 .category .volume .sub { display: block; margin-top: 4px; font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 /* Drafts: tools/build_site.sh drops the module and the href in production builds */
 .volume .draft-note { display: inline-block; margin-top: 8px; padding: 2px 8px; border: 1px solid var(--signal); border-radius: var(--radius); background: var(--signal-wash); font: 500 var(--t-xs)/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
 .volume.draft:not([href]) { cursor: default; }
-.volume.draft:not([href]) h2, .volume.draft:not([href]) .no { color: var(--ink-3); }
+.volume.draft:not([href]) h2 { color: var(--ink-3); }
 .queue { list-style: none; margin: 0; padding: 0; display: grid; }
 .queue li { padding: 12px 0; border-top: 1px dotted var(--rule); font: 400 var(--t-sm)/1.5 var(--f-mono); color: var(--ink-2); }
 .queue li:last-child { border-bottom: 1px dotted var(--rule); }
@@ -46,7 +46,6 @@
       <div class="category-head"><h2 id="cat-math">Math</h2><p>Optimization and learning: the algorithms that find the best answer.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/ai-evolution/index.html">
-          <span class="no">I</span>
           <div>
             <h2>From Neuron to Transformer</h2>
             <span class="sub">Artificial intelligence</span>
@@ -54,7 +53,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/convex-opt/index.html">
-          <span class="no">VIII</span>
           <div>
             <h2>Downhill</h2>
             <span class="sub">Convex optimization</span>
@@ -67,7 +65,6 @@
       <div class="category-head"><h2 id="cat-physics">Physics</h2><p>Fields, waves, and matter, computed from first principles.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/comp-chem/index.html">
-          <span class="no">VII</span>
           <div>
             <h2>Ab Initio</h2>
             <span class="sub">Computational chemistry</span>
@@ -75,7 +72,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/electrodynamics/index.html">
-          <span class="no">IX</span>
           <div>
             <h2>Field Lines</h2>
             <span class="sub">Classical electrodynamics</span>
@@ -83,7 +79,6 @@
           </div>
         </a>
         <a class="volume draft" href="../modules/qed/index.html">
-          <span class="no">XIV</span>
           <div>
             <h2>Loops</h2>
             <span class="sub">Quantum field theory and QED</span>
@@ -97,7 +92,6 @@
       <div class="category-head"><h2 id="cat-biology">Biology</h2><p>How living systems work, from molecules to cells to whole bodies.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/immunobiology/index.html">
-          <span class="no">XI</span>
           <div>
             <h2>Self and Nonself</h2>
             <span class="sub">Immunobiology</span>
@@ -105,7 +99,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/organoids/index.html">
-          <span class="no">XIII</span>
           <div>
             <h2>Budding</h2>
             <span class="sub">Organoids</span>
@@ -113,7 +106,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/cancer-genetics/index.html">
-          <span class="no">XV</span>
           <div>
             <h2>Two Hits</h2>
             <span class="sub">Cancer genetics</span>
@@ -126,7 +118,6 @@
       <div class="category-head"><h2 id="cat-medtech">Medtech</h2><p>How medicine images, measures, sequences, and treats the body.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/medical-imaging/index.html">
-          <span class="no">III</span>
           <div>
             <h2>Echo, Slice, Spin</h2>
             <span class="sub">Medical imaging</span>
@@ -134,7 +125,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/sequencing/index.html">
-          <span class="no">IV</span>
           <div>
             <h2>Base Calls</h2>
             <span class="sub">DNA sequencing</span>
@@ -142,7 +132,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/hcs-imaging/index.html">
-          <span class="no">V</span>
           <div>
             <h2>Pinhole</h2>
             <span class="sub">Fluorescence and high-content imaging</span>
@@ -150,7 +139,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/radiotherapy/index.html">
-          <span class="no">VI</span>
           <div>
             <h2>Isodose</h2>
             <span class="sub">Radiation therapy</span>
@@ -158,7 +146,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/flow-cytometry/index.html">
-          <span class="no">XII</span>
           <div>
             <h2>Single File</h2>
             <span class="sub">Flow cytometry</span>
@@ -171,7 +158,6 @@
       <div class="category-head"><h2 id="cat-history">History</h2><p>States, peoples, and the arguments over what happened to them.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/yugoslavia/index.html">
-          <span class="no">XVI</span>
           <div>
             <h2>Brotherhood and Unity</h2>
             <span class="sub">History of Yugoslavia</span>
@@ -184,7 +170,6 @@
       <div class="category-head"><h2 id="cat-policy">Policy</h2><p>The laws and programs that decide what gets built and sold.</p></div>
       <div class="shelf">
         <a class="volume" href="../modules/lihtc/index.html">
-          <span class="no">II</span>
           <div>
             <h2>Section 42</h2>
             <span class="sub">Affordable housing finance</span>
@@ -192,7 +177,6 @@
           </div>
         </a>
         <a class="volume" href="../modules/device-regulation/index.html">
-          <span class="no">X</span>
           <div>
             <h2>Cleared for Market</h2>
             <span class="sub">Device and diagnostic regulation</span>
